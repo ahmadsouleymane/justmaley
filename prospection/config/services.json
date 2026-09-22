@@ -1,0 +1,77 @@
+{
+  "studio": {
+    "nom": "JustMaley",
+    "ville": "Niamey, Niger",
+    "positionnement": "Studio digital qui aide les commerces de Niamey à se faire trouver en ligne et à transformer les visites en clients.",
+    "fondateur": "Ahmad Souleymane"
+  },
+
+  "offres": [
+    {
+      "pilier": "BRAND",
+      "promesse": "Donner une image professionnelle au commerce.",
+      "contenu": [
+        "Logo",
+        "Identité visuelle",
+        "Charte graphique",
+        "Supports de communication (cartes de visite, enseignes, flyers)",
+        "Refonte d'identité pour les commerces déjà installés"
+      ],
+      "prix": "Sur devis"
+    },
+    {
+      "pilier": "GROW",
+      "promesse": "Faire connaître le commerce et lui amener des clients.",
+      "contenu": [
+        "Fiche Google complétée et optimisée",
+        "Création de contenu (photos, vidéos, textes)",
+        "Animation des réseaux sociaux",
+        "Visibilité quand on cherche le commerce sur internet"
+      ],
+      "niveaux": [
+        { "nom": "Essentiel", "prix": "75 000 FCFA" },
+        { "nom": "Business", "prix": "150 000 FCFA", "recommande": true },
+        { "nom": "Pro", "prix": "250 000 FCFA" }
+      ]
+    },
+    {
+      "pilier": "BUILD",
+      "promesse": "Digitaliser l'activité du commerce.",
+      "contenu": [
+        "Site vitrine",
+        "Site business avec commande en ligne",
+        "E-commerce",
+        "Application ou logiciel métier",
+        "Automatisation et intégration d'IA"
+      ],
+      "prix": "Sur devis, facturé à la réalisation (pas d'abonnement mensuel)"
+    }
+  ],
+
+  "arguments_cles": [
+    "TikTok ou Instagram, c'est de l'attention louée : le compte peut disparaître du jour au lendemain. Un site appartient au commerce.",
+    "Les réseaux sociaux touchent les gens qui se promènent. Google touche les gens qui cherchent à acheter maintenant.",
+    "Un commerce sans site, ou dont le seul site est une page Facebook, perd tous les clients qui le cherchent sur Google.",
+    "Beaucoup de commerces sont visibles sur les réseaux mais absents de Google Maps : deux publics différents, ils n'en captent qu'un.",
+    "Les horaires affichés sur Google sont souvent faux, ce qui fait fuir des clients qui pensent que c'est fermé."
+  ],
+
+  "regles_de_redaction": [
+    "Vouvoiement systématique.",
+    "Écrire comme un humain en message : phrases courtes, pas de tournures administratives.",
+    "Ne jamais employer de tiret cadratin (—).",
+    "Ne jamais promettre de résultat chiffré (nombre de clients, position sur Google).",
+    "Ne jamais annoncer un prix dans un premier échange : le prix vient après avoir compris le besoin.",
+    "Ne jamais dénigrer ce que le commerce a déjà fait (une page existante, un compte social). Toujours partir de l'existant.",
+    "Une seule question par message, et une question facile à répondre.",
+    "Pas de jargon marketing : dire les choses simplement.",
+    "Le message doit pouvoir être copié-collé tel quel dans WhatsApp, sans retouche.",
+    "Signer uniquement si c'est naturel : Souleymane de JustMaley."
+  ],
+
+  "objectifs": {
+    "premier_contact": "Obtenir une réponse, pas vendre. Faire parler le prospect de son commerce.",
+    "reponse_du_prospect": "Faire avancer vers un prochain pas concret (montrer un aperçu, proposer un rendez-vous), sans jamais forcer.",
+    "si_refus": "Répondre avec élégance, laisser la porte ouverte, ne jamais relancer deux fois."
+  }
+}

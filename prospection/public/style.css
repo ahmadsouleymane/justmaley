@@ -631,3 +631,51 @@ input.note-ligne:focus { outline: none; border-color: var(--accent); }
   .lien-genere { flex-wrap: wrap; }
   .lien-genere input { flex: 1 1 100%; }
 }
+
+/* Assistant de réponse : propositions prêtes à envoyer */
+.reponses {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 14px;
+}
+.reponse {
+  background: var(--fond-panneau-2);
+  border: 1px solid var(--bordure);
+  border-radius: 10px;
+  padding: 14px 16px;
+}
+/* La première proposition est mise en avant : c'est souvent la plus sûre. */
+.reponse-principale {
+  border-color: var(--accent-sombre);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.reponse-entete {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 10px;
+}
+.reponse-entete strong {
+  font-size: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.07em;
+  color: var(--accent);
+}
+.reponse-actions { display: flex; gap: 8px; }
+.btn-petit {
+  padding: 6px 12px;
+  font-size: 12px;
+  font-weight: 600;
+}
+.reponse-texte {
+  margin: 0;
+  white-space: pre-wrap;
+  font-size: 14px;
+  line-height: 1.6;
+  color: var(--texte);
+}
+.reponses .hint,
+#etatReponse { margin-top: 10px; font-size: 13px; color: var(--texte-faible); }

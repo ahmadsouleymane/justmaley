@@ -22,6 +22,7 @@ import { RACINE, chargerConfig, chargerRequetes, appliquerModeRapide } from './c
 import { scraperTout } from './scraper.js';
 import { emetteur, etat } from './emetteur.js';
 import { lireCsvProspects } from './storage.js';
+import { proposerReponses } from './reponse.js';
 import {
   RegistreSocial,
   amorcesRecherche,
@@ -211,6 +212,26 @@ async function routerApi(req, res, url) {
   // État de la vérification WhatsApp (numéro → présence sur WhatsApp).
   if (req.method === 'GET' && chemin === '/api/whatsapp') {
     repondreJson(res, 200, { verifications: chargerVerificationsWhatsapp() });
+    return true;
+  }
+
+  // Propose des réponses à un message de prospect (DeepSeek).
+  if (req.method === 'POST' && chemin === '/api/reponse/suggestions') {
+    const corps = await lireCorpsJson(req);
+    try {
+      const reponses = await proposerReponses({
+        message: corps.message,
+        prospect: corps.prospect,
+        contexte: corps.contexte,
+        consigne: corps.consigne,
+      });
+      repondreJson(res, 200, { reponses });
+    } catch (err) {
+      // Erreur attendue (clé manquante, quota, réseau) : on la remonte telle
+      // quelle, elle est déjà rédigée pour être lue par l'utilisateur.
+      log.warn(`Proposition de réponses : ${err.message}`);
+      repondreJson(res, 502, { erreur: err.message });
+    }
     return true;
   }
 

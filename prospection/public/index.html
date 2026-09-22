@@ -209,6 +209,42 @@
       </div>
     </section>
 
+    <!-- Assistant de réponse -->
+    <section class="panneau" id="panneauReponse">
+      <h2>Assistant de réponse</h2>
+      <p class="aide">
+        Un prospect t'a répondu : colle son message ici. L'assistant propose
+        plusieurs réponses prêtes à envoyer, en s'appuyant sur l'offre JustMaley
+        (<code>config/services.json</code>) et sur la fiche du commerce.
+      </p>
+
+      <div class="rangee">
+        <label class="champ">
+          <span>Commerce concerné <em>(facultatif)</em></span>
+          <input list="listeProspects" id="prospectReponse" placeholder="Nom du commerce" />
+          <datalist id="listeProspects"></datalist>
+        </label>
+        <label class="champ">
+          <span>Indication <em>(facultatif)</em></span>
+          <input type="text" id="consigneReponse" placeholder="Ex : il trouve ça trop cher" />
+        </label>
+      </div>
+
+      <div class="message-wa">
+        <label for="messageProspect">Message reçu du prospect</label>
+        <textarea id="messageProspect" rows="4" spellcheck="false"
+          placeholder="Colle ici ce que le prospect t'a répondu…"></textarea>
+      </div>
+
+      <div class="actions">
+        <button type="button" id="btnProposerReponses" class="btn primaire">Proposer des réponses</button>
+        <button type="button" id="btnEffacerReponses" class="btn">Effacer</button>
+      </div>
+
+      <div id="etatReponse" class="hint"></div>
+      <div id="listeReponses" class="reponses"></div>
+    </section>
+
     <!-- Prospection réseaux sociaux -->
     <section class="panneau" id="panneauReseaux">
       <h2>Réseaux sociaux — Facebook · Instagram · TikTok</h2>
@@ -370,6 +406,7 @@
 
   <script src="app.js"></script>
   <script src="whatsapp.js"></script>
+  <script src="reponse.js"></script>
   <script src="reseaux.js"></script>
 </body>
 </html>
