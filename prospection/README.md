@@ -25,6 +25,13 @@ déduplication, et gestion d'erreurs fiche par fiche.
   loi.
 - Ne contournez aucune mesure d'authentification ou de protection d'accès.
   L'outil ne fait que lire des pages publiques.
+- **Réseaux sociaux** : contrairement à Google Maps, le module Facebook /
+  Instagram / TikTok ne collecte rien automatiquement. Le repérage se fait
+  depuis votre navigateur connecté à votre compte, le module ne fait
+  qu'organiser ce que vous y copiez. C'est délibéré : automatiser
+  l'exploration de ces plateformes expose votre compte à une suspension. Pour
+  la même raison, ne collez que des **pages professionnelles publiques** et
+  identifiez-vous dans vos messages.
 
 ---
 
@@ -89,6 +96,45 @@ bord permet de :
 > En mode web, le navigateur de scraping est **headless par défaut** (vous
 > regardez le tableau de bord). Cochez « Afficher le navigateur » pour lancer
 > une fenêtre visible. Le port est modifiable via la variable `PORT`.
+
+### Prospection réseaux sociaux (Facebook · Instagram · TikTok)
+
+Le tableau de bord contient un second module, indépendant du scraper Google
+Maps, pour les commerces joignables par message privé.
+
+**À lire d'abord :** ces trois plateformes n'exposent **aucune API publique**
+permettant de lister les commerces d'une ville, et leurs conditions
+d'utilisation interdisent l'extraction automatisée. Le module ne scrape donc
+rien — il organise un repérage fait depuis votre navigateur, et supprime tout
+le travail de rédaction et de recopie :
+
+1. **Où chercher** — pour chacune des 69 catégories, trois liens directs
+   (recherche de pages Facebook, hashtag Instagram, recherche TikTok) filtrés
+   sur Niamey. Vous parcourez, vous copiez les liens des profils.
+2. **Coller les profils** — collez-les en vrac (un par ligne) : le module
+   reconnaît la plateforme, extrait l'identifiant, ignore les liens qui ne sont
+   pas des profils (groupes, recherches, vidéos isolées) et écarte les
+   doublons. Un **collecteur** à glisser dans la barre de favoris copie d'un
+   clic tous les profils visibles sur la page que vous consultez.
+3. **Reprendre les commerces sans site** — reprend une session Google Maps
+   existante. Les commerces dont le « site web » est en fait une page
+   Facebook/Instagram/TikTok sont ajoutés directement (nom, téléphone et
+   catégorie récupérés au passage) ; les autres commerces sans site vous sont
+   proposés comme pistes à retrouver, avec leur lien de recherche.
+4. **Message en un clic** — un bouton par prospect qui ouvre la conversation
+   et copie le message personnalisé. Messenger, Instagram et TikTok
+   n'acceptent pas de texte pré-rempli dans l'URL (contrairement à
+   `wa.me` côté Google Maps) : le bouton fait les deux gestes, il ne reste
+   qu'à coller. Le statut passe automatiquement à « Contacté ».
+
+Les messages sont modifiables par plateforme (jetons `{nom}`, `{handle}`,
+`{categorie}`, `{ville}`) et conservés dans le navigateur. Les données vivent
+dans `data/output/reseaux.json`, exportable en CSV ou JSON.
+
+> Un commerce **sans site**, ou dont le seul site est une page sociale, est le
+> prospect le plus chaud pour une offre web : il vend déjà en ligne et n'a rien
+> qui lui appartienne. Le bouton « Reprendre cette session » les fait remonter
+> automatiquement.
 
 ### Ligne de commande
 
@@ -173,10 +219,12 @@ src/
   config.js      → chargement config + requêtes
   logger.js      → logs horodatés console + fichier
   emetteur.js    → bus d'événements (progression partagée CLI/web)
+  social.js      → registre réseaux sociaux (parsing de profils, amorces)
 public/
   index.html     → tableau de bord
   style.css      → styles du tableau de bord
   app.js         → logique frontend (SSE + résultats + export)
+  reseaux.js     → logique frontend réseaux sociaux (import, message 1 clic)
 config/
   requetes.json  → liste des requêtes à scraper
 ```
@@ -192,6 +240,13 @@ config/
 | `POST` | `/api/scrape` | Lance un scraping (`{categories, max, resume, navigateurVisible}`) |
 | `POST` | `/api/scrape/stop` | Demande l'arrêt (coopératif) |
 | `GET` | `/api/events` | Flux SSE de progression |
+| `GET` | `/api/reseaux` | Registre des prospects réseaux sociaux |
+| `POST` | `/api/reseaux` | Import en lot (`{texte, plateforme?, nom?, categorie?, ville?, source?}`) |
+| `PATCH` | `/api/reseaux` | Mise à jour d'un prospect (`{id, statut?, nom?, note?…}`) |
+| `DELETE` | `/api/reseaux?id=…` | Retrait d'un prospect |
+| `GET` | `/api/reseaux/amorces` | Liens de recherche par catégorie |
+| `POST` | `/api/reseaux/importer-maps` | Reprise des commerces sans site (`{date}`) |
+| `GET` | `/api/reseaux/export?type=csv\|json` | Export du registre social |
 
 ## Robustesse
 

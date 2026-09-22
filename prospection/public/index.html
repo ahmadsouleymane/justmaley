@@ -125,8 +125,167 @@
         </table>
       </div>
     </section>
+
+    <!-- Prospection réseaux sociaux -->
+    <section class="panneau" id="panneauReseaux">
+      <h2>Réseaux sociaux — Facebook · Instagram · TikTok</h2>
+      <p class="aide">
+        Ces plateformes n'ont pas d'API publique : les profils ne peuvent pas
+        être aspirés comme sur Google Maps. On les repère à la main (ou avec le
+        collecteur), on les colle ici, et la plateforme ouvre la conversation
+        avec le bon message prêt à envoyer.
+      </p>
+
+      <!-- 1 · Où chercher -->
+      <details class="bloc" open>
+        <summary>1 · Où chercher les prospects</summary>
+        <p class="aide">
+          Ouvre la recherche d'une catégorie, parcours les résultats, copie les
+          liens des profils de commerces. Commence par les catégories où tu sais
+          déjà que la concurrence est en ligne (mode, beauté, restauration).
+        </p>
+        <div class="rangee">
+          <label class="champ">
+            <span>Filtrer les catégories</span>
+            <input type="search" id="rechercheAmorces" placeholder="coiffure, mode, resto…" />
+          </label>
+        </div>
+        <div id="amorces" class="amorces"></div>
+      </details>
+
+      <!-- 2 · Importer -->
+      <details class="bloc" open>
+        <summary>2 · Coller les profils trouvés</summary>
+        <div class="rangee rangee-haut">
+          <label class="champ large">
+            <span>Profils (un par ligne — URL complète, ou @pseudo)</span>
+            <textarea id="importReseaux" rows="6" spellcheck="false"
+              placeholder="https://www.facebook.com/librairie.kim&#10;https://www.instagram.com/boutique.niamey/&#10;@resto.niamey"></textarea>
+          </label>
+        </div>
+        <div class="rangee">
+          <label class="champ">
+            <span>Plateforme (pseudos nus)</span>
+            <select id="importPlateforme">
+              <option value="">Deviner automatiquement</option>
+              <option value="facebook">Facebook</option>
+              <option value="instagram">Instagram</option>
+              <option value="tiktok">TikTok</option>
+            </select>
+          </label>
+          <label class="champ">
+            <span>Catégorie</span>
+            <input type="text" id="importCategorie" placeholder="coiffure" />
+          </label>
+          <label class="champ">
+            <span>Ville</span>
+            <input type="text" id="importVille" value="Niamey" />
+          </label>
+          <label class="champ">
+            <span>Source</span>
+            <input type="text" id="importSource" placeholder="hashtag #niamey" />
+          </label>
+          <button type="button" id="btnImporter" class="btn primaire">+ Ajouter à la liste</button>
+        </div>
+        <div id="resultatImport" class="resultat-import"></div>
+        <p class="aide collecteur">
+          <b>Collecteur :</b> glisse ce bouton dans ta barre de favoris, puis
+          clique dessus depuis une page de recherche Facebook/Instagram/TikTok
+          ouverte dans ton navigateur — il copie tous les profils visibles.
+          <a id="lienCollecteur" class="btn-collecteur" href="#">📋 Collecter les profils</a>
+        </p>
+      </details>
+
+      <!-- 3 · Reprendre depuis Google Maps -->
+      <details class="bloc">
+        <summary>3 · Reprendre les commerces sans site (session Google Maps)</summary>
+        <p class="aide">
+          Un commerce sans site, ou dont le « site » est en réalité une page
+          Facebook ou Instagram, est le prospect le plus chaud : il vend déjà en
+          ligne mais n'a rien à lui. Ces fiches sont reprises automatiquement.
+        </p>
+        <div class="rangee">
+          <label class="champ">
+            <span>Session</span>
+            <select id="selectRunSocial"></select>
+          </label>
+          <button type="button" id="btnImporterMaps" class="btn">↧ Reprendre cette session</button>
+        </div>
+        <div id="resultatMapsSocial" class="resultat-import"></div>
+        <div id="aChercher" class="a-chercher"></div>
+      </details>
+
+      <!-- 4 · Messages -->
+      <div class="message-wa">
+        <label for="messageFacebook">Message Facebook (Messenger)</label>
+        <textarea id="messageFacebook" rows="4" spellcheck="false"></textarea>
+      </div>
+      <div class="message-wa">
+        <label for="messageInstagram">Message Instagram (DM)</label>
+        <textarea id="messageInstagram" rows="4" spellcheck="false"></textarea>
+      </div>
+      <div class="message-wa">
+        <label for="messageTiktok">Message TikTok (DM)</label>
+        <textarea id="messageTiktok" rows="4" spellcheck="false"></textarea>
+      </div>
+      <p class="aide">
+        Jetons disponibles : <code>{nom}</code>, <code>{handle}</code>,
+        <code>{categorie}</code>, <code>{ville}</code>. Facebook, Instagram et
+        TikTok n'acceptent pas de texte pré-rempli dans l'URL : le bouton
+        <b>Message</b> copie le texte et ouvre la conversation, il ne reste
+        qu'à coller.
+      </p>
+
+      <!-- Résultats -->
+      <div class="entete-resultats">
+        <h2>Prospects réseaux sociaux</h2>
+        <div class="controles-resultats">
+          <select id="filtrePlateforme" aria-label="Filtrer par plateforme">
+            <option value="">Toutes les plateformes</option>
+            <option value="facebook">Facebook</option>
+            <option value="instagram">Instagram</option>
+            <option value="tiktok">TikTok</option>
+          </select>
+          <select id="filtreStatut" aria-label="Filtrer par statut">
+            <option value="">Tous les statuts</option>
+            <option value="a-contacter">À contacter</option>
+            <option value="contacte">Contacté</option>
+            <option value="repondu">A répondu</option>
+            <option value="client">Client</option>
+            <option value="refus">Refusé</option>
+          </select>
+          <input type="search" id="rechercheSocial" placeholder="Filtrer (nom, pseudo, catégorie…)" />
+          <button id="btnExportSocialCsv" class="btn">Export CSV</button>
+          <button id="btnExportSocialJson" class="btn">Export JSON</button>
+        </div>
+      </div>
+
+      <div class="stats" id="statsSocial"></div>
+
+      <div class="table-enveloppe">
+        <table id="tableauSocial">
+          <thead>
+            <tr>
+              <th>Nom</th>
+              <th>Plateforme</th>
+              <th>Profil</th>
+              <th>Catégorie</th>
+              <th>Statut</th>
+              <th>Téléphone</th>
+              <th>Note</th>
+              <th>Message</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="corpsTableauSocial"></tbody>
+        </table>
+      </div>
+    </section>
   </main>
 
+  <div id="toast" class="toast cache" role="status" aria-live="polite"></div>
+
   <script src="app.js"></script>
+  <script src="reseaux.js"></script>
 </body>
 </html>

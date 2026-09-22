@@ -22,6 +22,12 @@ import { RACINE, chargerConfig, chargerRequetes, appliquerModeRapide } from './c
 import { scraperTout } from './scraper.js';
 import { emetteur, etat } from './emetteur.js';
 import { lireCsvProspects } from './storage.js';
+import {
+  RegistreSocial,
+  amorcesRecherche,
+  profilDepuisSite,
+  socialVersCsv,
+} from './social.js';
 import { initialiserLogger } from './logger.js';
 import * as log from './logger.js';
 
@@ -30,6 +36,9 @@ const DOSSIER_PUBLIC = path.resolve(__dirname, '..', 'public');
 
 const config = chargerConfig();
 initialiserLogger(config.outputDir);
+
+/** Registre des prospects réseaux sociaux (Facebook / Instagram / TikTok). */
+const registreSocial = new RegistreSocial(path.join(config.outputDir, 'reseaux.json'));
 
 /** Clients SSE connectés (une entrée = une réponse HTTP maintenue ouverte). */
 const clientsSse = new Set();
@@ -138,6 +147,11 @@ function validerDate(date) {
   return /^\d{4}-\d{2}-\d{2}$/.test(date || '');
 }
 
+/** @returns {string} Date du jour au format AAAA-MM-JJ. */
+function dateDuJour() {
+  return new Date().toISOString().slice(0, 10);
+}
+
 /**
  * Charge le résultat de la vérification WhatsApp (produit par
  * scripts/verifier-whatsapp.js). Renvoie un objet vide si absente.
@@ -191,6 +205,180 @@ async function routerApi(req, res, url) {
   // État de la vérification WhatsApp (numéro → présence sur WhatsApp).
   if (req.method === 'GET' && chemin === '/api/whatsapp') {
     repondreJson(res, 200, { verifications: chargerVerificationsWhatsapp() });
+    return true;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Réseaux sociaux (Facebook / Instagram / TikTok)                   */
+  /* ---------------------------------------------------------------- */
+
+  // Registre complet des prospects sociaux.
+  if (req.method === 'GET' && chemin === '/api/reseaux') {
+    repondreJson(res, 200, { prospects: registreSocial.tout() });
+    return true;
+  }
+
+  // Amorces de recherche par catégorie (où aller chercher les commerces).
+  if (req.method === 'GET' && chemin === '/api/reseaux/amorces') {
+    const categories = chargerRequetes().map((r) => r.categorie);
+    repondreJson(res, 200, { amorces: amorcesRecherche(categories) });
+    return true;
+  }
+
+  // Import en lot : colle une liste de profils, on les normalise.
+  if (req.method === 'POST' && chemin === '/api/reseaux') {
+    const corps = await lireCorpsJson(req);
+    const lignes = String(corps.texte || '')
+      .split(/[\n\r,;]+/)
+      .map((l) => l.trim())
+      .filter(Boolean);
+
+    if (lignes.length === 0) {
+      repondreJson(res, 400, { erreur: 'Aucun profil à importer.' });
+      return true;
+    }
+
+    const resultat = registreSocial.ajouterLot(lignes, {
+      plateforme: corps.plateforme,
+      nom: corps.nom,
+      categorie: corps.categorie,
+      ville: corps.ville,
+      source: corps.source,
+      dateIso: dateDuJour(),
+    });
+    log.info(
+      `Réseaux : ${resultat.ajoutes.length} ajouté(s), ` +
+      `${resultat.doublons} doublon(s), ${resultat.rejetes.length} rejeté(s).`
+    );
+    repondreJson(res, 200, {
+      ajoutes: resultat.ajoutes,
+      doublons: resultat.doublons,
+      rejetes: resultat.rejetes,
+      prospects: registreSocial.tout(),
+    });
+    return true;
+  }
+
+  // Reprise des commerces d'une session Google Maps : ceux dont le « site web »
+  // est en réalité une page sociale sont ajoutés directement ; les autres sont
+  // proposés comme piste à retrouver (aucune API ne permet de les chercher).
+  if (req.method === 'POST' && chemin === '/api/reseaux/importer-maps') {
+    const corps = await lireCorpsJson(req);
+    const date = String(corps.date || '');
+    if (!validerDate(date)) {
+      repondreJson(res, 400, { erreur: 'Date invalide.' });
+      return true;
+    }
+    const cheminCsv = path.join(config.outputDir, `prospects_${date}.csv`);
+    if (!existsSync(cheminCsv)) {
+      repondreJson(res, 404, { erreur: 'Aucune session Maps pour cette date.' });
+      return true;
+    }
+
+    const fiches = lireCsvProspects(cheminCsv);
+    const lignes = [];
+    const aChercher = [];
+
+    for (const fiche of fiches) {
+      const profil = profilDepuisSite(fiche.site_web);
+      if (profil) {
+        // Le « site » est une page sociale : prospect chaud, profil connu.
+        lignes.push(profil.url);
+        continue;
+      }
+      // Ni site, ni page sociale : piste à retrouver à la main.
+      if (!fiche.site_web && fiche.telephone) {
+        aChercher.push({
+          nom: fiche.nom,
+          categorie: fiche.categorie,
+          telephone: fiche.telephone,
+          recherche: `https://www.google.com/search?q=${encodeURIComponent(
+            `"${fiche.nom}" ${fiche.categorie} Niamey facebook`
+          )}`,
+        });
+      }
+    }
+
+    // Les profils déjà identifiés sont ajoutés d'un bloc, avec leur nom.
+    const nomsParUrl = new Map();
+    for (const fiche of fiches) {
+      const profil = profilDepuisSite(fiche.site_web);
+      if (profil) nomsParUrl.set(profil.url, fiche);
+    }
+
+    const resultat = registreSocial.ajouterLot(lignes, {
+      ville: 'Niamey',
+      source: `Maps ${date}`,
+      dateIso: dateDuJour(),
+    });
+    // On complète le nom et le téléphone, connus via la fiche Maps.
+    for (const prospect of resultat.ajoutes) {
+      const fiche = nomsParUrl.get(prospect.url);
+      if (fiche) {
+        registreSocial.maj(prospect.id, {
+          nom: fiche.nom,
+          telephone: fiche.telephone,
+          categorie: fiche.categorie,
+        });
+      }
+    }
+
+    repondreJson(res, 200, {
+      ajoutes: resultat.ajoutes,
+      doublons: resultat.doublons,
+      aChercher: aChercher.slice(0, 200),
+      totalAChercher: aChercher.length,
+      prospects: registreSocial.tout(),
+    });
+    return true;
+  }
+
+  // Export CSV/JSON du registre social.
+  if (req.method === 'GET' && chemin === '/api/reseaux/export') {
+    const type = url.searchParams.get('type') === 'json' ? 'json' : 'csv';
+    const prospects = registreSocial.tout();
+    const corps = type === 'json'
+      ? JSON.stringify(prospects, null, 2)
+      : socialVersCsv(prospects);
+    res.writeHead(200, {
+      'Content-Type': type === 'json'
+        ? 'application/json; charset=utf-8'
+        : 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="reseaux.${type}"`,
+    });
+    res.end(corps);
+    return true;
+  }
+
+  // Mise à jour d'un prospect (statut, nom, téléphone, note…).
+  if (req.method === 'PATCH' && chemin === '/api/reseaux') {
+    const corps = await lireCorpsJson(req);
+    const maj = registreSocial.maj(String(corps.id || ''), {
+      nom: corps.nom,
+      telephone: corps.telephone,
+      categorie: corps.categorie,
+      abonnes: corps.abonnes,
+      note: corps.note,
+      statut: corps.statut,
+      dateIso: dateDuJour(),
+    });
+    if (!maj) {
+      repondreJson(res, 404, { erreur: 'Prospect inconnu.' });
+      return true;
+    }
+    repondreJson(res, 200, { prospect: maj, prospects: registreSocial.tout() });
+    return true;
+  }
+
+  // Suppression d'un prospect.
+  if (req.method === 'DELETE' && chemin === '/api/reseaux') {
+    const id = url.searchParams.get('id') || '';
+    const supprime = registreSocial.supprimer(id);
+    if (!supprime) {
+      repondreJson(res, 404, { erreur: 'Prospect inconnu.' });
+      return true;
+    }
+    repondreJson(res, 200, { prospects: registreSocial.tout() });
     return true;
   }
 
