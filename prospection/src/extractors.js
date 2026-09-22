@@ -113,32 +113,37 @@ export async function extraireNote(page) {
 }
 
 /**
- * Extrait le nombre d'avis depuis le texte "(123 avis)" ou "(1 234)".
+ * Extrait le nombre d'avis d'une fiche.
+ *
+ * Le compteur est porté par un bouton dont l'aria-label vaut exactement
+ * « 448 avis » (« 1 234 avis » avec séparateur de milliers). On ancre donc
+ * l'expression sur toute la chaîne : d'autres libellés contiennent le mot
+ * « avis » sans porter le compteur, et les confondre donnerait un chiffre
+ * faux — « Rédiger un avis » (aucun chiffre), ou « 5 étoiles, 408 avis »
+ * (le nombre d'avis d'une étoile, pas le total).
  *
  * @param {import('playwright').Page} page - Page Playwright.
  * @returns {Promise<number|null>} Nombre d'avis ou null.
  */
 export async function extraireNombreAvis(page) {
   try {
-    const texte = await texteDepuisSelecteur(
-      page,
-      'button[aria-label*="avis"], [aria-label*="avis"], span'
-    );
-    // Patterns : "123 avis", "(1 234)", "1,2 k avis".
-    const motifs = [
-      /(\d[\d\s]*)\s*avis/i,
-      /\((\d[\d\s.,]*)\)/,
-      /(\d[\d\s.,]*)\s*avis/i,
-    ];
-    for (const motif of motifs) {
-      const match = motif.exec(texte);
-      if (match) {
-        const brut = match[1].replace(/[\s.,]/g, '');
-        const valeur = Number.parseInt(brut, 10);
-        if (Number.isFinite(valeur)) return valeur;
+    // Un seul aller-retour : la page en compte plusieurs centaines d'araires,
+    // les interroger un par un serait inutilement lent.
+    const libelle = await page.evaluate(() => {
+      // Le nombre peut être suivi de n'importe quel type d'espace Unicode
+      // (insécable fine en français), que `\s` couvre déjà en JavaScript.
+      const motif = /^(\d[\d\s.,]*?)\s*(?:avis|reviews?)$/i;
+      for (const el of document.querySelectorAll('[aria-label]')) {
+        const brut = (el.getAttribute('aria-label') || '').trim();
+        const trouve = motif.exec(brut);
+        if (trouve) return trouve[1];
       }
-    }
-    return null;
+      return '';
+    });
+
+    if (!libelle) return null;
+    const valeur = Number.parseInt(libelle.replace(/\D/g, ''), 10);
+    return Number.isFinite(valeur) ? valeur : null;
   } catch {
     return null;
   }

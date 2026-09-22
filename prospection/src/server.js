@@ -28,6 +28,7 @@ import {
   profilDepuisSite,
   socialVersCsv,
 } from './social.js';
+import { RegistreContacts, contactsVersCsv } from './whatsapp.js';
 import { initialiserLogger } from './logger.js';
 import * as log from './logger.js';
 
@@ -39,6 +40,11 @@ initialiserLogger(config.outputDir);
 
 /** Registre des prospects réseaux sociaux (Facebook / Instagram / TikTok). */
 const registreSocial = new RegistreSocial(path.join(config.outputDir, 'reseaux.json'));
+
+/** Suivi des contacts WhatsApp (qui a déjà été démarché, et quand). */
+const registreContacts = new RegistreContacts(
+  path.join(config.outputDir, 'whatsapp_contacts.json')
+);
 
 /** Clients SSE connectés (une entrée = une réponse HTTP maintenue ouverte). */
 const clientsSse = new Set();
@@ -205,6 +211,61 @@ async function routerApi(req, res, url) {
   // État de la vérification WhatsApp (numéro → présence sur WhatsApp).
   if (req.method === 'GET' && chemin === '/api/whatsapp') {
     repondreJson(res, 200, { verifications: chargerVerificationsWhatsapp() });
+    return true;
+  }
+
+  /* ---------------------------------------------------------------- */
+  /* Suivi des contacts WhatsApp                                       */
+  /* ---------------------------------------------------------------- */
+
+  // Export du suivi (avant la route générique : les deux chemins diffèrent,
+  // mais on garde l'ordre du plus spécifique au plus général).
+  if (req.method === 'GET' && chemin === '/api/contacts/export') {
+    const type = url.searchParams.get('type') === 'json' ? 'json' : 'csv';
+    const contacts = registreContacts.tout();
+    res.writeHead(200, {
+      'Content-Type': type === 'json'
+        ? 'application/json; charset=utf-8'
+        : 'text/csv; charset=utf-8',
+      'Content-Disposition': `attachment; filename="whatsapp_contacts.${type}"`,
+    });
+    res.end(type === 'json' ? JSON.stringify(contacts, null, 2) : contactsVersCsv(contacts));
+    return true;
+  }
+
+  // Registre du suivi : { numero: { statut, date_contact, note, … } }.
+  if (req.method === 'GET' && chemin === '/api/contacts') {
+    repondreJson(res, 200, { contacts: registreContacts.tout() });
+    return true;
+  }
+
+  // Mise à jour d'un contact (marquage « contacté », note, statut…).
+  if (req.method === 'PATCH' && chemin === '/api/contacts') {
+    const corps = await lireCorpsJson(req);
+    const contact = registreContacts.maj(String(corps.numero || ''), {
+      nom: corps.nom,
+      categorie: corps.categorie,
+      statut: corps.statut,
+      note: corps.note,
+      session: corps.session,
+      dateIso: dateDuJour(),
+    });
+    if (!contact) {
+      repondreJson(res, 400, { erreur: 'Numéro invalide.' });
+      return true;
+    }
+    repondreJson(res, 200, { contact, contacts: registreContacts.tout() });
+    return true;
+  }
+
+  // Remise à zéro du suivi d'un numéro.
+  if (req.method === 'DELETE' && chemin === '/api/contacts') {
+    const numero = url.searchParams.get('numero') || '';
+    if (!registreContacts.supprimer(numero)) {
+      repondreJson(res, 404, { erreur: 'Contact inconnu.' });
+      return true;
+    }
+    repondreJson(res, 200, { contacts: registreContacts.tout() });
     return true;
   }
 

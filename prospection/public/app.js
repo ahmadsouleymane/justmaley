@@ -17,17 +17,20 @@ const etat = {
 const $ = (sel) => document.querySelector(sel);
 const $$ = (sel) => [...document.querySelectorAll(sel)];
 
-/** Message WhatsApp pré-rempli (modifiable dans le dashboard, persistant). */
+/**
+ * Repli si whatsapp.js n'est pas chargé. Le message de référence vit
+ * désormais dans le panneau « Prospection WhatsApp » (whatsapp.js) : un seul
+ * texte, édité à un seul endroit, partagé par les deux tableaux.
+ */
 const MESSAGE_PAR_DEFAUT =
   'Bonjour {nom}\n\n' +
-  "Je m'intéresse aux commerces de Niamey, et votre {categorie} " +
-  'a retenu mon attention.\n\n' +
-  'Je suis de JustMaley, on aide des établissements locaux à mieux se faire ' +
-  'connaître en ligne et à attirer plus de clients.\n\n' +
+  "Je m'intéresse aux commerces de Niamey, et votre {categorie} a retenu mon attention.\n\n" +
+  'Je suis de JustMaley, on aide des établissements locaux à mieux se faire connaître ' +
+  'en ligne et à attirer plus de clients.\n\n' +
   'Est-ce que je peux vous en dire 2 mots ? Si ça ne vous intéresse pas, ' +
   'dites-le moi simplement, je ne vous relancerai pas.\n\n' +
   'Bonne journée';
-const CLE_MESSAGE = 'prospection.messageWhatsApp.v4';
+const CLE_MESSAGE = 'prospection.messageWhatsapp.v5';
 
 /** Dernier instant de rafraîchissement des résultats (anti-rafale). */
 let dernierRafraichissement = 0;
@@ -383,9 +386,16 @@ function formatWaMe(telephone) {
   return tel;                                  // autre indicatif (ex: 234…)
 }
 
-/** Message WhatsApp courant (localStorage, repli sur le défaut). */
+/**
+ * Message WhatsApp courant (localStorage, repli sur le défaut).
+ * Le texte est édité dans le panneau « Prospection WhatsApp » ; on le relit
+ * ici pour que les deux tableaux envoient exactement le même.
+ */
 function messageWhatsApp() {
-  return localStorage.getItem(CLE_MESSAGE) || MESSAGE_PAR_DEFAUT;
+  const enregistre = localStorage.getItem(CLE_MESSAGE);
+  if (enregistre) return enregistre;
+  // `typeof` est sûr même si whatsapp.js n'a pas été chargé.
+  return typeof MESSAGE_WA_DEFAUT === 'string' ? MESSAGE_WA_DEFAUT : MESSAGE_PAR_DEFAUT;
 }
 
 /**
@@ -396,7 +406,13 @@ function messageWhatsApp() {
  * @returns {string} Message personnalisé.
  */
 function composerMessage(nom, categorie) {
-  return messageWhatsApp()
+  const modele = messageWhatsApp();
+  // Délégué à whatsapp.js quand il est chargé : c'est lui qui connaît les
+  // jetons optionnels ({note}, {avis}) et retire les phrases sans donnée.
+  if (typeof composerMessageWa === 'function') {
+    return composerMessageWa(modele, { nom, categorie });
+  }
+  return modele
     .replace(/\{nom\}/g, nom || '')
     .replace(/\{categorie\}/g, (categorie || '').replace(/-/g, ' '));
 }

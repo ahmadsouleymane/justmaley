@@ -549,3 +549,34 @@ input.note-ligne:focus { outline: none; border-color: var(--accent); }
   box-shadow: var(--ombre);
   z-index: 100;
 }
+
+/* ------------------------------------------------------------------ */
+/* Prospection WhatsApp                                                */
+/* ------------------------------------------------------------------ */
+
+.alerte {
+  padding: 11px 16px;
+  border-radius: 8px;
+  font-size: 13px;
+  margin-bottom: 14px;
+  border: 1px solid var(--bordure);
+  background: var(--fond-panneau-2);
+  color: var(--texte-faible);
+  line-height: 1.5;
+}
+.alerte b { color: var(--texte); }
+.alerte.jaune { border-color: var(--jaune); color: var(--jaune); }
+.alerte.jaune b { color: var(--jaune); }
+.alerte.verte { border-color: var(--accent-sombre); color: var(--accent); }
+.alerte.verte b { color: var(--accent); }
+
+#tableauWhatsapp { min-width: 1120px; }
+#tableauWhatsapp td.nom { max-width: 220px; }
+#tableauWhatsapp td a.maps { color: var(--texte-faible); font-size: 12px; }
+
+.badge.chaud { background: rgba(45, 212, 167, 0.2); color: var(--accent); }
+.badge.tiede { background: rgba(232, 192, 106, 0.18); color: var(--jaune); }
+.badge.froid { background: rgba(152, 162, 173, 0.14); color: var(--texte-faible); }
+
+.ligne-contactee { opacity: 0.55; }
+.ligne-contactee .btn-wa { filter: grayscale(0.7); }

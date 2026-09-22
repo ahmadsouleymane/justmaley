@@ -97,6 +97,39 @@ bord permet de :
 > regardez le tableau de bord). Cochez « Afficher le navigateur » pour lancer
 > une fenêtre visible. Le port est modifiable via la variable `PORT`.
 
+### Prospection WhatsApp
+
+Une fois la session scrapée et les numéros vérifiés (`npm run verif:whatsapp`),
+le panneau **Prospection WhatsApp** est la vue de travail quotidienne.
+
+1. **Joignables** — seuls les numéros confirmés sur WhatsApp entrent dans la
+   file. Sur la session de référence : 426 numéros, **135 joignables**.
+2. **Triés par intérêt** — un commerce **sans site**, ou dont le seul site est
+   une page sociale, passe en tête : il vend déjà et rien ne lui appartient en
+   ligne. La note et le nombre d'avis affinent ensuite le classement
+   (`Chaud` / `Tiède` / `Froid`).
+3. **Un clic** — le bouton ouvre `wa.me` avec le message déjà écrit. WhatsApp
+   est la seule plateforme qui accepte le texte pré-rempli : c'est un vrai
+   clic, sans copier-coller. Le passage à « Contacté » est enregistré au moment
+   du clic, avec la date.
+4. **Suivi** — le statut et une note libre par numéro, en ligne dans le tableau.
+   Le registre est indexé **par numéro**, pas par fiche : un commerce contacté
+   reste marqué même si une session ultérieure le remonte, et le filtre
+   « Masquer les déjà contactés » évite de le relancer deux fois.
+5. **File du jour** — un compteur `Aujourd'hui X / quota` avec un quota
+   réglable (25 par défaut). WhatsApp restreint les numéros qui ouvrent trop de
+   conversations avec des inconnus le même jour : le compteur sert de garde-fou,
+   il n'empêche rien. Étalez les envois dans la journée.
+6. **Relances** — le filtre « Relances » isole les contacts restés sans
+   réponse depuis 7 jours ou plus.
+
+Le suivi vit dans `data/output/whatsapp_contacts.json`, exportable en CSV.
+
+> **L'envoi reste manuel, et c'est volontaire.** Automatiser l'envoi de
+> messages WhatsApp (WhatsApp Web piloté, API non officielle) fait restreindre
+> le numéro en quelques dizaines de messages. Le numéro est l'outil de travail :
+> la plateforme prépare et enregistre, l'humain envoie.
+
 ### Prospection réseaux sociaux (Facebook · Instagram · TikTok)
 
 Le tableau de bord contient un second module, indépendant du scraper Google
@@ -219,11 +252,13 @@ src/
   config.js      → chargement config + requêtes
   logger.js      → logs horodatés console + fichier
   emetteur.js    → bus d'événements (progression partagée CLI/web)
+  whatsapp.js    → suivi des contacts WhatsApp + normalisation des numéros
   social.js      → registre réseaux sociaux (parsing de profils, amorces)
 public/
   index.html     → tableau de bord
   style.css      → styles du tableau de bord
   app.js         → logique frontend (SSE + résultats + export)
+  whatsapp.js    → panneau de prospection WhatsApp (file, quota, suivi)
   reseaux.js     → logique frontend réseaux sociaux (import, message 1 clic)
 config/
   requetes.json  → liste des requêtes à scraper
@@ -247,6 +282,10 @@ config/
 | `GET` | `/api/reseaux/amorces` | Liens de recherche par catégorie |
 | `POST` | `/api/reseaux/importer-maps` | Reprise des commerces sans site (`{date}`) |
 | `GET` | `/api/reseaux/export?type=csv\|json` | Export du registre social |
+| `GET` | `/api/contacts` | Suivi des contacts WhatsApp |
+| `PATCH` | `/api/contacts` | Marquage d'un contact (`{numero, statut?, note?…}`) |
+| `DELETE` | `/api/contacts?numero=…` | Remise à zéro du suivi d'un numéro |
+| `GET` | `/api/contacts/export?type=csv\|json` | Export du suivi |
 
 ## Robustesse
 

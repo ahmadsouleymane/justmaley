@@ -19,6 +19,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 import { lireCsvProspects } from '../src/storage.js';
+import { formatInternational } from '../src/whatsapp.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const RACINE = path.resolve(__dirname, '..');
@@ -72,21 +73,6 @@ function parserArguments() {
     else if (argv[i] === '--resume') options.resume = true;
   }
   return options;
-}
-
-/**
- * Formate un numéro nigérien au format international sans « + » (attendu par wa.me).
- * @param {string} telephone - Numéro brut.
- * @returns {string} Numéro normalisé, ou "".
- */
-export function formatInternational(telephone) {
-  let tel = (telephone || '').replace(/[^\d+]/g, '');
-  if (!tel) return '';
-  if (tel.startsWith('+')) tel = tel.slice(1);
-  else if (tel.startsWith('00')) tel = tel.slice(2);
-  if (tel.startsWith('227')) return tel;
-  if (/^\d{8}$/.test(tel)) return '227' + tel;
-  return tel;
 }
 
 /**

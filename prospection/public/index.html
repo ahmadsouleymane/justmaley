@@ -98,12 +98,6 @@
         </div>
       </div>
 
-      <div class="message-wa">
-        <label for="messageWa">Message WhatsApp (envoyé avec le numéro)</label>
-        <textarea id="messageWa" rows="3" spellcheck="false"></textarea>
-        <span class="hint">Écrivez {nom} pour insérer automatiquement le nom du commerce.</span>
-      </div>
-
       <div class="stats" id="stats"></div>
 
       <div class="table-enveloppe">
@@ -122,6 +116,74 @@
             </tr>
           </thead>
           <tbody id="corpsTableau"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Prospection WhatsApp -->
+    <section class="panneau" id="panneauWhatsapp">
+      <h2>Prospection WhatsApp</h2>
+      <p class="aide">
+        La file de travail : les commerces joignables sur WhatsApp, triés par
+        intérêt, avec le suivi de qui a déjà été contacté. Un commerce sans site,
+        ou dont le seul site est une page sociale, passe en tête — c'est là que
+        ta prestation a le plus de valeur.
+      </p>
+
+      <div class="rangee">
+        <label class="champ">
+          <span>Session</span>
+          <select id="selectRunWhatsapp"></select>
+        </label>
+        <label class="champ">
+          <span>Quota du jour</span>
+          <input type="number" id="quotaJour" min="1" max="200" value="25" />
+        </label>
+        <label class="case">
+          <input type="checkbox" id="masquerContactes" checked />
+          <span>Masquer les déjà contactés</span>
+        </label>
+        <label class="case">
+          <input type="checkbox" id="relancesSeulement" />
+          <span>Relances (7 jours et plus)</span>
+        </label>
+        <label class="case">
+          <input type="checkbox" id="sansSiteSeulement" />
+          <span>Sans site uniquement</span>
+        </label>
+        <button type="button" id="btnExportContacts" class="btn">Export du suivi</button>
+      </div>
+
+      <div id="alerteQuota" class="alerte cache"></div>
+      <div class="stats" id="statsWhatsapp"></div>
+
+      <div class="message-wa">
+        <label for="messageWhatsapp">Message (envoyé pré-rempli par le bouton WhatsApp)</label>
+        <textarea id="messageWhatsapp" rows="4" spellcheck="false"></textarea>
+        <span class="hint">
+          Jetons : <code>{nom}</code>, <code>{categorie}</code>, <code>{note}</code>,
+          <code>{avis}</code>, <code>{ville}</code>. Quand la donnée manque, la
+          phrase qui la contient est retirée automatiquement.
+        </span>
+      </div>
+
+      <div class="table-enveloppe">
+        <table id="tableauWhatsapp">
+          <thead>
+            <tr>
+              <th>Priorité</th>
+              <th>Nom</th>
+              <th>Catégorie</th>
+              <th>Note</th>
+              <th>Avis</th>
+              <th>Site</th>
+              <th>Statut</th>
+              <th>Envoyer</th>
+              <th>Note perso</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="corpsTableauWhatsapp"></tbody>
         </table>
       </div>
     </section>
@@ -286,6 +348,7 @@
   <div id="toast" class="toast cache" role="status" aria-live="polite"></div>
 
   <script src="app.js"></script>
+  <script src="whatsapp.js"></script>
   <script src="reseaux.js"></script>
 </body>
 </html>
