@@ -167,6 +167,27 @@
         </span>
       </div>
 
+      <!-- Lien rapide : un numéro collé → un lien wa.me prêt à envoyer -->
+      <div class="generateur">
+        <label class="champ">
+          <span>Lien rapide — coller un numéro</span>
+          <input type="tel" id="numeroLibre" placeholder="96 98 81 30  ou  +227 96 98 81 30" />
+        </label>
+        <label class="champ">
+          <span>Nom du commerce <em>(facultatif)</em></span>
+          <input type="text" id="nomLibre" placeholder="Restaurant Al-Mina" />
+        </label>
+        <div id="lienGenere" class="lien-genere cache">
+          <input type="text" id="champLien" readonly aria-label="Lien WhatsApp généré" />
+          <button type="button" id="btnCopierLien" class="btn">Copier</button>
+          <a id="btnOuvrirLien" class="btn primaire" target="_blank" rel="noopener">Ouvrir</a>
+        </div>
+        <span class="hint">
+          Le lien reprend le message ci-dessus. Sans nom, la salutation est allégée
+          automatiquement.
+        </span>
+      </div>
+
       <div class="table-enveloppe">
         <table id="tableauWhatsapp">
           <thead>

@@ -56,6 +56,7 @@ const CLE_QUOTA = 'prospection.quotaJour';
 document.addEventListener('DOMContentLoaded', async () => {
   relierEvenementsWa();
   initialiserMessageWa();
+  initialiserGenerateurLien();
   await chargerRunsWa();
   await chargerVerificationsWa();
   await chargerContactsWa();
@@ -540,4 +541,77 @@ function afficherToastWa(message) {
   toast.classList.remove('cache');
   clearTimeout(minuterieToastWa);
   minuterieToastWa = setTimeout(() => toast.classList.add('cache'), 4000);
+}
+
+/* ------------------------------------------------------------------ */
+/* Générateur de lien rapide                                           */
+/* ------------------------------------------------------------------ */
+
+/**
+ * Champ « coller un numéro → obtenir un lien wa.me ».
+ *
+ * Utile pour les numéros qui ne viennent pas du scraper : une carte de visite,
+ * un contact transmis, une fiche trouvée à la main. Le lien reprend le message
+ * en cours d'édition, donc il reste cohérent avec le reste de la prospection.
+ */
+function initialiserGenerateurLien() {
+  const champNumero = document.getElementById('numeroLibre');
+  const champNom = document.getElementById('nomLibre');
+  const zone = document.getElementById('lienGenere');
+  const champLien = document.getElementById('champLien');
+  const btnOuvrir = document.getElementById('btnOuvrirLien');
+  const btnCopier = document.getElementById('btnCopierLien');
+  if (!champNumero || !zone) return;
+
+  /** Reconstruit le lien à partir des champs saisis. */
+  function mettreAJour() {
+    const numero = numeroInternational(champNumero.value);
+
+    // Un numéro trop court n'est pas encore exploitable : on masque le résultat
+    // plutôt que d'afficher un lien cassé.
+    if (numero.length < 8) {
+      zone.classList.add('cache');
+      return;
+    }
+
+    // Le message en cours d'édition prime sur la version enregistrée.
+    const zoneMessage = document.getElementById('messageWhatsapp');
+    const modele =
+      (zoneMessage && zoneMessage.value) ||
+      localStorage.getItem(CLE_MESSAGE_WA) ||
+      MESSAGE_WA_DEFAUT;
+
+    const message = composerMessageWa(modele, {
+      nom: champNom ? champNom.value.trim() : '',
+      categorie: '',
+      ville: 'Niamey',
+    })
+      // Sans nom saisi, le jeton laisse une double espace : on la nettoie.
+      .replace(/[ \t]{2,}/g, ' ')
+      .replace(/ +([,.!?])/g, '$1');
+
+    const lien = `https://wa.me/${numero}?text=${encodeURIComponent(message)}`;
+    champLien.value = lien;
+    btnOuvrir.href = lien;
+    zone.classList.remove('cache');
+  }
+
+  champNumero.addEventListener('input', mettreAJour);
+  if (champNom) champNom.addEventListener('input', mettreAJour);
+
+  // Le lien suit aussi les modifications du message principal.
+  const zoneMessage = document.getElementById('messageWhatsapp');
+  if (zoneMessage) zoneMessage.addEventListener('input', mettreAJour);
+
+  btnCopier.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(champLien.value);
+      afficherToastWa('Lien copié.');
+    } catch {
+      // Le presse-papiers peut être refusé : on laisse au moins le texte
+      // sélectionnable plutôt que d'échouer en silence.
+      champLien.select();
+      afficherToastWa('Copie automatique refusée — le lien est sélectionné.');
+    }
+  });
 }
