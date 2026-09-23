@@ -23,8 +23,8 @@ export const SITE = {
   legalName: 'JustMaley — Studio digital',
   founder: 'Ahmad Souleymane',
   email: 'souleymane@justmaley.tech',
-  phone: '+227 78 12 64 81',
-  phoneE164: '+22778126481',
+  phone: '+227 99 14 28 91',
+  phoneE164: '+22799142891',
   locality: 'Niamey',
   country: 'NE',
   // Centre de Niamey. Sert au balisage local (geo) ; à ajuster si tu veux

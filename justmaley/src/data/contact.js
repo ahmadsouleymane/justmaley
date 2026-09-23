@@ -4,8 +4,8 @@
 // constantes — à rapatrier ici le jour où on les nettoie.
 
 export const EMAIL = 'souleymane@justmaley.tech'
-export const PHONE = '+227 78 12 64 81'
-export const PHONE_HREF = '+22778126481'
+export const PHONE = '+227 99 14 28 91'
+export const PHONE_HREF = '+22799142891'
 export const WHATSAPP_URL = 'https://wa.me/22799142891'
 export const LINKEDIN_URL = 'https://linkedin.com/in/ahmadsouleymane'
 export const LOCATION = 'Niamey, Niger'
