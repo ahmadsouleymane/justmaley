@@ -2,6 +2,7 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import { useLocale } from '../i18n.jsx'
 import { OFFERS, PILLARS, formatPrice } from '../data/offers.js'
+import { PROJECTS } from '../data/projects.js'
 import { SEO_PAGES } from '../data/seo.js'
 import { faqFor } from '../data/faq.js'
 import { EMAIL, WHATSAPP_URL, LINKEDIN_URL } from '../data/contact.js'
@@ -21,6 +22,8 @@ import Seo from '../components/Seo.jsx'
 const STR = {
   fr: {
     quote: 'Sur devis',
+    proofsTitle: 'Preuves',
+    proofsSub: 'Quelques projets récents, pour voir ce que ça donne en vrai.',
     faqTitle: 'Questions fréquentes',
     otherPillars: 'Les deux autres piliers',
     nextStep: 'Ensuite',
@@ -32,6 +35,8 @@ const STR = {
   },
   en: {
     quote: 'On quote',
+    proofsTitle: 'Proof',
+    proofsSub: 'A few recent projects, so you can see what it looks like in practice.',
     faqTitle: 'Frequently asked questions',
     otherPillars: 'The other two pillars',
     nextStep: 'Then',
@@ -50,6 +55,20 @@ export default function Offer({ slug }) {
   const c = offer[lang] || offer.fr
 
   const others = PILLARS.filter((p) => p !== slug)
+
+  const projects = PROJECTS[slug] || []
+  const hasProofs = projects.length > 0
+
+  // Numérotation des sections : « Preuves » n'apparaît que si le pilier a des
+  // projets à montrer, donc les numéros suivants glissent d'un cran pour rester
+  // continus (pas de 01, 02, 04).
+  const nLivrables = '01'
+  const nNiveaux = '02'
+  const nProofs = '03'
+  const nProcess = hasProofs ? '04' : '03'
+  const nLimits = hasProofs ? '05' : '04'
+  const nFaq = hasProofs ? '06' : '05'
+  const nOther = hasProofs ? '07' : '06'
 
   return (
     <div style={{ background: offer.bg, color: offer.fg }} className="min-h-screen">
@@ -123,7 +142,7 @@ export default function Offer({ slug }) {
         </section>
 
         {/* ---------- LIVRABLES ---------- */}
-        <Section offer={offer} n="01" title={c.deliverablesTitle}>
+        <Section offer={offer} n={nLivrables} title={c.deliverablesTitle}>
           <div className="grid gap-px" style={{ background: offer.hair, border: `1px solid ${offer.hair}` }}>
             {c.deliverables.map(([title, desc], i) => (
               <motion.div
@@ -145,7 +164,7 @@ export default function Offer({ slug }) {
         </Section>
 
         {/* ---------- NIVEAUX / CATALOGUE ---------- */}
-        <Section offer={offer} n="02" title={c.tiersTitle} note={c.note} anchor="tiers">
+        <Section offer={offer} n={nNiveaux} title={c.tiersTitle} note={c.note} anchor="tiers">
           <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))' }}>
             {c.tiers.map((tier, i) => {
               // La carte en vedette s'inverse : elle prend la couleur de texte du
@@ -233,8 +252,53 @@ export default function Offer({ slug }) {
           </div>
         </Section>
 
+        {/* ---------- PREUVES ---------- */}
+        {hasProofs && (
+          <Section offer={offer} n={nProofs} title={s.proofsTitle} note={s.proofsSub}>
+            <div className="grid gap-5" style={{ gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 280px), 1fr))' }}>
+              {projects.map((p, i) => {
+                const pc = p[lang] || p.fr
+                return (
+                  <motion.a
+                    key={p.name}
+                    href={p.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.5, delay: i * 0.07 }}
+                    className="group flex flex-col overflow-hidden rounded-2xl transition-opacity hover:opacity-90"
+                    style={{ border: `1px solid ${offer.hair}` }}
+                  >
+                    <div className="relative aspect-[16/10] overflow-hidden" style={{ background: offer.hair }}>
+                      {p.image ? (
+                        <img src={p.image} alt={p.name} loading="lazy" className="h-full w-full object-cover" />
+                      ) : (
+                        <div className="flex h-full w-full items-center justify-center p-6">
+                          <span
+                            className="text-center tracking-tight"
+                            style={{ fontFamily: 'var(--font-cool)', fontSize: 'clamp(1.1rem, 2.4vw, 1.6rem)', fontWeight: 700, color: offer.muted }}
+                          >
+                            {p.name}
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex flex-1 flex-col gap-2 p-5 md:p-6">
+                      <div className="text-[11px] uppercase tracking-[0.14em]" style={{ color: offer.muted }}>{pc.tag}</div>
+                      <h3 className="text-lg font-bold tracking-tight" style={{ fontFamily: 'var(--font-cool)' }}>{p.name}</h3>
+                      <p className="text-sm leading-relaxed" style={{ color: offer.muted }}>{pc.desc}</p>
+                    </div>
+                  </motion.a>
+                )
+              })}
+            </div>
+          </Section>
+        )}
+
         {/* ---------- PROCESS ---------- */}
-        <Section offer={offer} n="03" title={c.processTitle}>
+        <Section offer={offer} n={nProcess} title={c.processTitle}>
           <ol className="grid gap-8 md:grid-cols-4">
             {c.process.map(([step, desc], i) => (
               <motion.li
@@ -257,7 +321,7 @@ export default function Offer({ slug }) {
         </Section>
 
         {/* ---------- LIMITES ---------- */}
-        <Section offer={offer} n="04" title={c.limitsTitle}>
+        <Section offer={offer} n={nLimits} title={c.limitsTitle}>
           <ul className="grid gap-4 md:grid-cols-3">
             {c.limits.map((limit, i) => (
               <motion.li
@@ -280,7 +344,7 @@ export default function Offer({ slug }) {
             afficher ces réponses directement dans les résultats. <details>
             plutôt qu'un accordéon JavaScript — le texte est dans le DOM même
             replié, donc lisible par les robots et sans dépendance. */}
-        <Section offer={offer} n="05" title={s.faqTitle}>
+        <Section offer={offer} n={nFaq} title={s.faqTitle}>
           <div className="grid gap-px" style={{ background: offer.hair, border: `1px solid ${offer.hair}` }}>
             {faqFor(slug, lang).map((item, i) => (
               <motion.details
@@ -317,7 +381,7 @@ export default function Offer({ slug }) {
         </Section>
 
         {/* ---------- LES DEUX AUTRES PILIERS ---------- */}
-        <Section offer={offer} n="06" title={s.otherPillars}>
+        <Section offer={offer} n={nOther} title={s.otherPillars}>
           <div className="grid gap-px sm:grid-cols-2" style={{ background: offer.hair, border: `1px solid ${offer.hair}` }}>
             {others.map((other) => {
               const o = OFFERS[other]
