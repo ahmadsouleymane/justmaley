@@ -54,6 +54,7 @@
     { "source": "/grow", "destination": "/grow/index.html" },
     { "source": "/build", "destination": "/build/index.html" },
     { "source": "/apropos", "destination": "/apropos/index.html" },
+    { "source": "/realisations", "destination": "/realisations/index.html" },
     { "source": "/(.*)", "destination": "/index.html" }
   ]
 }

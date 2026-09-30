@@ -57,6 +57,14 @@ export default function StudioNav({ offer }) {
           })}
 
           <Link
+            to="/realisations"
+            className="hidden lg:inline text-xs transition-opacity hover:opacity-100"
+            style={{ color: offer.muted }}
+          >
+            {lang === 'en' ? 'Work' : 'Réalisations'}
+          </Link>
+
+          <Link
             to="/apropos"
             className="hidden md:inline text-xs transition-opacity hover:opacity-100"
             style={{ color: offer.muted }}

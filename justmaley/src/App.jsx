@@ -5,6 +5,7 @@ import Loader from './components/Loader'
 import Portal from './pages/Portal'
 import Offer from './pages/Offer'
 import Apropos from './pages/Apropos'
+import Realisations from './pages/Realisations'
 
 // Routage du studio JustMaley.
 //
@@ -45,6 +46,7 @@ function App() {
         <Route path="/grow" element={<Offer slug="grow" />} />
         <Route path="/build" element={<Offer slug="build" />} />
         <Route path="/apropos" element={<Apropos />} />
+        <Route path="/realisations" element={<Realisations />} />
         <Route path="*" element={<Portal />} />
       </Routes>
       <Analytics />

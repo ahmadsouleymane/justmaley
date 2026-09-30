@@ -313,6 +313,24 @@ export const SEO_PAGES = {
       ]),
     ],
   },
+
+  realisations: {
+    path: '/realisations',
+    title: 'Réalisations — Projets menés de A à Z | JustMaley',
+    description:
+      "Trois projets menés de A à Z par JustMaley : une bibliothèque numérique (Biblio Uiya), une caisse enregistreuse Android (Lissafi) et une plateforme de cours (MisterAll). Du logo à la mise en production.",
+    keywords:
+      "portfolio JustMaley, réalisations studio digital Niamey, application Android Niamey, site web Niger, plateforme de cours Afrique, développement web Niamey, projet full-stack Niger",
+    ogTitle: 'Réalisations — Trois projets de A à Z | JustMaley',
+    ogDescription:
+      'Une bibliothèque numérique, une caisse Android, une plateforme de cours. Trois systèmes livrés clé en main, racontés en trois temps.',
+    graph: [
+      breadcrumbs([
+        { name: 'Accueil', path: '/' },
+        { name: 'Réalisations', path: '/realisations' },
+      ]),
+    ],
+  },
 }
 
 // ---------------------------------------------------------------------------
