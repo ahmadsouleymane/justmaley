@@ -316,14 +316,14 @@ export const SEO_PAGES = {
 
   realisations: {
     path: '/realisations',
-    title: 'Réalisations — Projets menés de A à Z | JustMaley',
+    title: 'Réalisations — Logos et affiches | JustMaley',
     description:
-      "Trois projets menés de A à Z par JustMaley : une bibliothèque numérique (Biblio Uiya), une caisse enregistreuse Android (Lissafi) et une plateforme de cours (MisterAll). Du logo à la mise en production.",
+      "Logos et affiches réalisés par JustMaley pour de vrais clients : Djassa, Lissafi, Le Bon Spot, Cursus, Biblio Uiya. Identités visuelles et supports print, posés sur des mockups.",
     keywords:
-      "portfolio JustMaley, réalisations studio digital Niamey, application Android Niamey, site web Niger, plateforme de cours Afrique, développement web Niamey, projet full-stack Niger",
-    ogTitle: 'Réalisations — Trois projets de A à Z | JustMaley',
+      "création logo Niamey, identité visuelle Niger, affiche Niamey, graphiste Niamey, design print Niger, logo Afrique, studio design Niamey, JustMaley",
+    ogTitle: 'Réalisations — Logos et affiches | JustMaley',
     ogDescription:
-      'Une bibliothèque numérique, une caisse Android, une plateforme de cours. Trois systèmes livrés clé en main, racontés en trois temps.',
+      'Des logos et des affiches posés sur des mockups. Le travail réel du studio, pour de vrais clients.',
     graph: [
       breadcrumbs([
         { name: 'Accueil', path: '/' },
