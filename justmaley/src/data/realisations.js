@@ -17,6 +17,30 @@
 // TikTok/Reels (9 / 16).
 export const MONTAGES = [
   {
+    name: 'Reel motion & 3D',
+    src: '/projects/videos/motion-3d.mp4',
+    poster: '/projects/videos/motion-3d.jpg',
+    aspect: '9 / 16',
+    fr: { type: 'Motion · 3D · facecam' },
+    en: { type: 'Motion · 3D · facecam' },
+  },
+  {
+    name: 'Tu peux monter ma vidéo ?',
+    src: '/projects/videos/monter-video.mp4',
+    poster: '/projects/videos/monter-video.jpg',
+    aspect: '9 / 16',
+    fr: { type: 'Motion · chat reveal' },
+    en: { type: 'Motion · chat reveal' },
+  },
+  {
+    name: 'Personal branding',
+    src: '/projects/videos/personal-branding.mp4',
+    poster: '/projects/videos/personal-branding.jpg',
+    aspect: '9 / 16',
+    fr: { type: 'Montage cinématique' },
+    en: { type: 'Cinematic edit' },
+  },
+  {
     name: 'Pourquoi 15 vues ?',
     src: '/projects/videos/majid.mp4',
     poster: '/projects/videos/majid.jpg',
