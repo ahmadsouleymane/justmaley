@@ -3,7 +3,7 @@ import { motion, AnimatePresence } from 'framer-motion'
 import { useLocale } from '../i18n.jsx'
 import { SEO_PAGES } from '../data/seo.js'
 import { EMAIL, WHATSAPP_URL } from '../data/contact.js'
-import { MONTAGES, LOGOS, AFFICHES } from '../data/realisations.js'
+import { MONTAGES, LOGOS, AFFICHES, SITES } from '../data/realisations.js'
 import StudioNav from '../components/StudioNav.jsx'
 import StudioFooter from '../components/StudioFooter.jsx'
 import Seo from '../components/Seo.jsx'
@@ -34,10 +34,11 @@ const STR = {
     eyebrow: 'travaux choisis',
     h1a: 'Du montage,',
     h1b: 'du design.',
-    sub: "Un aperçu de ce que je produis pour de vrais clients : des vidéos montées et animées, des logos posés comme des objets, des affiches encadrées. Le travail réel, pas des maquettes génériques.",
+    sub: "Un aperçu de ce que je produis pour de vrais clients : des vidéos montées et animées, des identités, des affiches, et les sites web & apps qui vont avec. Le travail réel, pas des maquettes génériques.",
     montagesTitle: 'Montage & motion',
     logosTitle: 'Identités & logos',
     affichesTitle: 'Affiches & print',
+    sitesTitle: 'Projets web & apps',
     ctaTitle: 'Tu veux du contenu qui ressemble à ça ?',
     ctaSub: "Une vidéo, un logo, une affiche, une charte complète. Dis-moi ce qu'il te faut, je te réponds sous 24h.",
   },
@@ -45,10 +46,11 @@ const STR = {
     eyebrow: 'selected work',
     h1a: 'Editing,',
     h1b: 'design.',
-    sub: "A look at what I produce for real clients: edited and animated videos, logos presented like objects, framed posters. Real work, not generic mockups.",
+    sub: "A look at what I produce for real clients: edited and animated videos, identities, posters, and the web apps that go with them. Real work, not generic mockups.",
     montagesTitle: 'Editing & motion',
     logosTitle: 'Identities & logos',
     affichesTitle: 'Posters & print',
+    sitesTitle: 'Web & apps',
     ctaTitle: 'Want content that looks like this?',
     ctaSub: "A video, a logo, a poster, a full brand kit. Tell me what you need, I'll reply within 24h.",
   },
@@ -207,6 +209,59 @@ export default function Realisations() {
                       <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
                     </figcaption>
                   </motion.figure>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- PROJETS WEB & APPS ---------- */}
+        <section id="projets" className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
+          <div className="mx-auto" style={{ maxWidth: '1080px' }}>
+            <SectionTitle index="04">{s.sitesTitle}</SectionTitle>
+            <div className="grid gap-7 sm:gap-8 sm:grid-cols-2">
+              {SITES.map((p, i) => {
+                const t = p[lang] || p.fr
+                return (
+                  <motion.article
+                    key={p.url}
+                    className="group"
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: i * 0.07 }}
+                  >
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block relative overflow-hidden rounded-xl"
+                      style={{ border: `1px solid ${THEME.hair}`, aspectRatio: '16 / 10', background: '#111' }}
+                    >
+                      <img
+                        src={p.img}
+                        alt={`Aperçu de ${p.name}`}
+                        loading="lazy"
+                        className="w-full h-full transition-transform duration-500 group-hover:scale-[1.04]"
+                        style={{ objectFit: 'cover', objectPosition: 'top' }}
+                      />
+                    </a>
+                    <div className="mt-4">
+                      <h3 className="text-base font-semibold">{p.name}</h3>
+                      <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
+                      <p className="mt-2 text-sm leading-relaxed" style={{ color: THEME.muted }}>{t.desc}</p>
+                      <div className="mt-3 flex gap-5 text-sm">
+                        <a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4" style={{ color: THEME.fg }}>
+                          Voir le site ↗
+                        </a>
+                        {p.repo && (
+                          <a href={p.repo} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4" style={{ color: THEME.muted }}>
+                            Code ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </motion.article>
                 )
               })}
             </div>

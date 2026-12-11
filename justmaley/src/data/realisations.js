@@ -182,3 +182,41 @@ export const AFFICHES = [
     en: { type: 'Carousel · 5 slides' },
   },
 ]
+
+// Projets web & apps — de vrais produits en ligne, référencés depuis le GitHub
+// d'Ahmad. `img` est une capture du site (dans /public/projects/web), `url` le
+// site live, `repo` le dépôt public.
+export const SITES = [
+  {
+    name: 'La Main Sûre',
+    img: '/projects/web/lamainsure.jpg',
+    url: 'https://la-main-sure.vercel.app',
+    repo: 'https://github.com/ahmadsouleymane/LaMainSure',
+    fr: { type: 'Marketplace · Next.js', desc: 'Marketplace d’artisans et pros vérifiés, près de chez soi, en Côte d’Ivoire.' },
+    en: { type: 'Marketplace · Next.js', desc: 'Marketplace of verified local pros and artisans in Côte d’Ivoire.' },
+  },
+  {
+    name: 'Uiya Biblio',
+    img: '/projects/web/uiya-biblio.jpg',
+    url: 'https://uiya-biblio.vercel.app',
+    repo: 'https://github.com/ahmadsouleymane/uiya-biblio',
+    fr: { type: 'Web app · Bibliothèque', desc: 'Gestion de bibliothèque : catalogue, emprunts et présences par QR code.' },
+    en: { type: 'Web app · Library', desc: 'Library management: catalog, loans and QR-code attendance.' },
+  },
+  {
+    name: 'Lissafi',
+    img: '/projects/web/lissafi.jpg',
+    url: 'https://lissafi-one.vercel.app',
+    repo: 'https://github.com/ahmadsouleymane/Lissafi',
+    fr: { type: 'App Android · POS', desc: 'Caisse enregistreuse pour petits commerces : ventes, crédits, stock, hors-ligne.' },
+    en: { type: 'Android app · POS', desc: 'Point-of-sale for small shops: sales, credit, stock, offline-first.' },
+  },
+  {
+    name: 'Djassa',
+    img: '/projects/web/djassa.jpg',
+    url: 'https://djassa.shop',
+    repo: 'https://github.com/ahmadsouleymane/Djassa',
+    fr: { type: 'Marketplace · Paiement', desc: 'Marketplace à séquestre : paiement mobile sécurisé (Wave, Orange Money, MTN).' },
+    en: { type: 'Marketplace · Payments', desc: 'Escrow marketplace with secure mobile payments (Wave, Orange Money, MTN).' },
+  },
+]
