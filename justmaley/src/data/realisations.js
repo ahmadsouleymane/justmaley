@@ -138,4 +138,10 @@ export const AFFICHES = [
     fr: { type: 'Publication social media' },
     en: { type: 'Social media post' },
   },
+  {
+    name: 'Carrousel réseaux',
+    src: '/projects/affiches/carrousel-oct.png',
+    fr: { type: 'Carrousel — 5 slides' },
+    en: { type: 'Carousel — 5 slides' },
+  },
 ]
