@@ -1,4 +1,5 @@
-import { motion } from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useLocale } from '../i18n.jsx'
 import { SEO_PAGES } from '../data/seo.js'
 import { EMAIL, WHATSAPP_URL } from '../data/contact.js'
@@ -71,6 +72,23 @@ export default function Realisations() {
   const { lang } = useLocale()
   const s = STR[lang] || STR.fr
 
+  // Lecteur agrandi : clic sur une vidéo → lecture plein écran avec son et
+  // contrôles. Esc ou clic sur le fond pour fermer ; le défilement de la page
+  // est bloqué pendant l'ouverture.
+  const [active, setActive] = useState(null)
+
+  useEffect(() => {
+    if (!active) return
+    const onKey = (e) => e.key === 'Escape' && setActive(null)
+    window.addEventListener('keydown', onKey)
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prev
+    }
+  }, [active])
+
   return (
     <div style={{ background: THEME.bg, color: THEME.fg }} className="min-h-screen">
       <Seo page={SEO_PAGES.realisations} />
@@ -114,7 +132,7 @@ export default function Realisations() {
                     viewport={{ once: true, margin: '-60px' }}
                     transition={{ duration: 0.55, delay: i * 0.06 }}
                   >
-                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} />
+                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} onOpen={() => setActive(m)} />
                     <figcaption className="mt-4 px-1">
                       <span className="block text-sm font-semibold">{m.name}</span>
                       <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
@@ -200,6 +218,57 @@ export default function Realisations() {
           </div>
         </section>
       </main>
+
+      {/* ---------- LECTEUR VIDÉO (lightbox) ---------- */}
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8"
+            style={{ background: 'rgba(6,6,6,0.92)', backdropFilter: 'blur(8px)' }}
+            onClick={() => setActive(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={active.name}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <button
+              onClick={() => setActive(null)}
+              aria-label="Fermer"
+              className="absolute top-5 right-5 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+              style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg, fontSize: '1.1rem' }}
+            >
+              ✕
+            </button>
+            <motion.figure
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-col items-center"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              <video
+                src={active.src}
+                poster={active.poster}
+                controls
+                autoPlay
+                loop
+                playsInline
+                className="rounded-xl"
+                style={{ maxHeight: '82vh', maxWidth: '92vw', aspectRatio: active.aspect, background: '#000' }}
+              />
+              <figcaption className="mt-4 text-sm" style={{ color: THEME.muted }}>
+                <span style={{ color: THEME.fg, fontWeight: 600 }}>{active.name}</span>
+                {' — '}
+                {(active[lang] || active.fr).type}
+              </figcaption>
+            </motion.figure>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <StudioFooter offer={THEME} />
     </div>

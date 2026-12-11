@@ -67,7 +67,7 @@ export function PosterMockup({ src, alt, className = '' }) {
  * tap (mobile). `aspect` adapte le format : '16 / 9' horizontal, '9 / 16'
  * vertical pour les shorts.
  */
-export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = '' }) {
+export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = '', onOpen }) {
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
   const [hovered, setHovered] = useState(false)
@@ -118,7 +118,7 @@ export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = ''
       className={`relative ${className}`}
       onMouseEnter={play}
       onMouseLeave={stop}
-      onClick={toggle}
+      onClick={onOpen || toggle}
       style={{ cursor: 'pointer' }}
     >
       {/* Lueur derrière l'écran */}
