@@ -1,10 +1,12 @@
-// Cadres de mockup — affiche encadrée et tuile logo.
+import { useRef, useState } from 'react'
+
+// Cadres de mockup — affiche encadrée, tuile logo et écran vidéo.
 //
 // Des cadres en pur CSS (pas d'image générée) : net à toutes les tailles.
 // L'important ici est la crédibilité matérielle — un vrai passe-partout, une
 // ombre portée à deux niveaux (contact + diffuse), un reflet de verre discret.
-// Le visuel placé dedans est TOUJOURS un vrai asset (affiche ou logo réel),
-// jamais un contenu recomposé.
+// Le visuel placé dedans est TOUJOURS un vrai asset (vidéo, affiche ou logo
+// réel), jamais un contenu recomposé.
 
 /**
  * Affiche encadrée — l'affiche réelle dans un cadre fin + passe-partout clair,
@@ -51,6 +53,107 @@ export function PosterMockup({ src, alt, className = '' }) {
                 }}
               />
             </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * Écran vidéo — une vidéo réelle dans un châssis sombre type moniteur, avec le
+ * même langage matériel que l'affiche (bezel dégradé, double ombre, reflet de
+ * verre). La vidéo est muette, bouclée et se lance au survol (desktop) ou au
+ * tap (mobile). `aspect` adapte le format : '16 / 9' horizontal, '9 / 16'
+ * vertical pour les shorts.
+ */
+export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = '' }) {
+  const ref = useRef(null)
+  const [playing, setPlaying] = useState(false)
+
+  const play = () => {
+    const v = ref.current
+    if (!v) return
+    const p = v.play()
+    if (p && typeof p.then === 'function') p.then(() => setPlaying(true)).catch(() => {})
+  }
+  const stop = () => {
+    const v = ref.current
+    if (!v) return
+    v.pause()
+    setPlaying(false)
+  }
+  const toggle = () => (playing ? stop() : play())
+
+  return (
+    <div
+      className={`relative ${className}`}
+      onMouseEnter={play}
+      onMouseLeave={stop}
+      onClick={toggle}
+      style={{ cursor: 'pointer' }}
+    >
+      {/* Lueur derrière l'écran */}
+      <div
+        aria-hidden="true"
+        className="absolute -inset-6 rounded-full"
+        style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 45%, rgba(227,231,211,0.08) 0%, transparent 70%)' }}
+      />
+      <div
+        className="relative rounded-[12px]"
+        style={{
+          padding: '8px',
+          background: 'linear-gradient(165deg, #2c2c2c 0%, #141414 45%, #232323 100%)',
+          boxShadow:
+            'inset 0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.55), 0 16px 34px -14px rgba(0,0,0,0.7), 0 50px 90px -40px rgba(0,0,0,0.85)',
+        }}
+      >
+        <div
+          className="relative overflow-hidden rounded-[6px]"
+          style={{ aspectRatio: aspect, background: '#0d0d0d' }}
+        >
+          <video
+            ref={ref}
+            src={src}
+            poster={poster}
+            aria-label={alt}
+            muted
+            loop
+            playsInline
+            preload="metadata"
+            className="block w-full h-full"
+            style={{ objectFit: 'cover' }}
+          />
+          {/* Reflet de verre */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                'linear-gradient(115deg, transparent 38%, rgba(255,255,255,0.05) 44%, rgba(255,255,255,0.012) 50%, transparent 56%)',
+            }}
+          />
+          {/* Bouton lecture — disparaît pendant la lecture */}
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 flex items-center justify-center pointer-events-none transition-opacity duration-300"
+            style={{ opacity: playing ? 0 : 1 }}
+          >
+            <span
+              className="flex items-center justify-center rounded-full"
+              style={{
+                width: '3.25rem',
+                height: '3.25rem',
+                background: 'rgba(10,10,10,0.55)',
+                backdropFilter: 'blur(6px)',
+                border: '1px solid rgba(227,231,211,0.3)',
+                color: '#E3E7D3',
+                fontSize: '0.9rem',
+                paddingLeft: '0.2rem',
+              }}
+            >
+              ▶
+            </span>
           </div>
         </div>
       </div>

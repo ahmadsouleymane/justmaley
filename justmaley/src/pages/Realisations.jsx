@@ -2,11 +2,11 @@ import { motion } from 'framer-motion'
 import { useLocale } from '../i18n.jsx'
 import { SEO_PAGES } from '../data/seo.js'
 import { EMAIL, WHATSAPP_URL } from '../data/contact.js'
-import { LOGOS, AFFICHES } from '../data/realisations.js'
+import { MONTAGES, LOGOS, AFFICHES } from '../data/realisations.js'
 import StudioNav from '../components/StudioNav.jsx'
 import StudioFooter from '../components/StudioFooter.jsx'
 import Seo from '../components/Seo.jsx'
-import { PosterMockup, LogoTile } from '../components/realisations/frames.jsx'
+import { VideoFrame, PosterMockup, LogoTile } from '../components/realisations/frames.jsx'
 
 // Réalisations — les vrais travaux graphiques du studio, posés sur des mockups.
 //
@@ -31,23 +31,25 @@ const THEME = {
 const STR = {
   fr: {
     eyebrow: 'travaux choisis',
-    h1a: 'Des identités,',
-    h1b: 'des affiches.',
-    sub: "Un aperçu de ce que je produis pour de vrais clients : des logos posés comme des objets, des affiches encadrées. Pas de maquettes génériques — le travail réel.",
+    h1a: 'Du montage,',
+    h1b: 'du design.',
+    sub: "Un aperçu de ce que je produis pour de vrais clients : des vidéos montées et animées, des logos posés comme des objets, des affiches encadrées. Le travail réel, pas des maquettes génériques.",
+    montagesTitle: 'Montage & motion',
     logosTitle: 'Identités & logos',
     affichesTitle: 'Affiches & print',
-    ctaTitle: 'Tu veux une identité qui ressemble à ça ?',
-    ctaSub: "Un logo, une affiche, une charte complète. Dis-moi ce qu'il te faut, je te réponds sous 24h.",
+    ctaTitle: 'Tu veux du contenu qui ressemble à ça ?',
+    ctaSub: "Une vidéo, un logo, une affiche, une charte complète. Dis-moi ce qu'il te faut, je te réponds sous 24h.",
   },
   en: {
     eyebrow: 'selected work',
-    h1a: 'Identities,',
-    h1b: 'posters.',
-    sub: "A look at what I produce for real clients: logos presented like objects, framed posters. No generic mockups — real work.",
+    h1a: 'Editing,',
+    h1b: 'design.',
+    sub: "A look at what I produce for real clients: edited and animated videos, logos presented like objects, framed posters. Real work, not generic mockups.",
+    montagesTitle: 'Editing & motion',
     logosTitle: 'Identities & logos',
     affichesTitle: 'Posters & print',
-    ctaTitle: 'Want an identity that looks like this?',
-    ctaSub: "A logo, a poster, a full brand kit. Tell me what you need, I'll reply within 24h.",
+    ctaTitle: 'Want content that looks like this?',
+    ctaSub: "A video, a logo, a poster, a full brand kit. Tell me what you need, I'll reply within 24h.",
   },
 }
 
@@ -97,10 +99,37 @@ export default function Realisations() {
           </div>
         </section>
 
+        {/* ---------- MONTAGES (vidéo) ---------- */}
+        <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
+          <div className="mx-auto" style={{ maxWidth: '1080px' }}>
+            <SectionTitle index="01">{s.montagesTitle}</SectionTitle>
+            <div className="grid gap-6 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3 items-start">
+              {MONTAGES.map((m, i) => {
+                const t = m[lang] || m.fr
+                return (
+                  <motion.figure
+                    key={m.src}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: i * 0.06 }}
+                  >
+                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} />
+                    <figcaption className="mt-4 px-1">
+                      <span className="block text-sm font-semibold">{m.name}</span>
+                      <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
+                    </figcaption>
+                  </motion.figure>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* ---------- LOGOS ---------- */}
         <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
           <div className="mx-auto" style={{ maxWidth: '1080px' }}>
-            <SectionTitle index="01">{s.logosTitle}</SectionTitle>
+            <SectionTitle index="02">{s.logosTitle}</SectionTitle>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {LOGOS.map((l, i) => {
                 const t = l[lang] || l.fr
@@ -127,7 +156,7 @@ export default function Realisations() {
         {/* ---------- AFFICHES ---------- */}
         <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
           <div className="mx-auto" style={{ maxWidth: '1080px' }}>
-            <SectionTitle index="02">{s.affichesTitle}</SectionTitle>
+            <SectionTitle index="03">{s.affichesTitle}</SectionTitle>
             <div className="grid gap-10 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3 items-start">
               {AFFICHES.map((a, i) => {
                 const t = a[lang] || a.fr
