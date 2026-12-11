@@ -1,12 +1,13 @@
-import { motion } from 'framer-motion'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'framer-motion'
 import { useLocale } from '../i18n.jsx'
 import { SEO_PAGES } from '../data/seo.js'
 import { EMAIL, WHATSAPP_URL } from '../data/contact.js'
-import { LOGOS, AFFICHES } from '../data/realisations.js'
+import { MONTAGES, LOGOS, AFFICHES, SITES } from '../data/realisations.js'
 import StudioNav from '../components/StudioNav.jsx'
 import StudioFooter from '../components/StudioFooter.jsx'
 import Seo from '../components/Seo.jsx'
-import { PosterMockup, LogoTile } from '../components/realisations/frames.jsx'
+import { VideoFrame, PosterMockup, LogoTile } from '../components/realisations/frames.jsx'
 
 // Réalisations — les vrais travaux graphiques du studio, posés sur des mockups.
 //
@@ -31,23 +32,27 @@ const THEME = {
 const STR = {
   fr: {
     eyebrow: 'travaux choisis',
-    h1a: 'Des identités,',
-    h1b: 'des affiches.',
-    sub: "Un aperçu de ce que je produis pour de vrais clients : des logos posés comme des objets, des affiches encadrées. Pas de maquettes génériques — le travail réel.",
+    h1a: 'Du montage,',
+    h1b: 'du design.',
+    sub: "Un aperçu de ce que je produis pour de vrais clients : des vidéos montées et animées, des identités, des affiches, et les sites web & apps qui vont avec. Le travail réel, pas des maquettes génériques.",
+    montagesTitle: 'Montage & motion',
     logosTitle: 'Identités & logos',
     affichesTitle: 'Affiches & print',
-    ctaTitle: 'Tu veux une identité qui ressemble à ça ?',
-    ctaSub: "Un logo, une affiche, une charte complète. Dis-moi ce qu'il te faut, je te réponds sous 24h.",
+    sitesTitle: 'Projets web & apps',
+    ctaTitle: 'Tu veux du contenu qui ressemble à ça ?',
+    ctaSub: "Une vidéo, un logo, une affiche, une charte complète. Dis-moi ce qu'il te faut, je te réponds sous 24h.",
   },
   en: {
     eyebrow: 'selected work',
-    h1a: 'Identities,',
-    h1b: 'posters.',
-    sub: "A look at what I produce for real clients: logos presented like objects, framed posters. No generic mockups — real work.",
+    h1a: 'Editing,',
+    h1b: 'design.',
+    sub: "A look at what I produce for real clients: edited and animated videos, identities, posters, and the web apps that go with them. Real work, not generic mockups.",
+    montagesTitle: 'Editing & motion',
     logosTitle: 'Identities & logos',
     affichesTitle: 'Posters & print',
-    ctaTitle: 'Want an identity that looks like this?',
-    ctaSub: "A logo, a poster, a full brand kit. Tell me what you need, I'll reply within 24h.",
+    sitesTitle: 'Web & apps',
+    ctaTitle: 'Want content that looks like this?',
+    ctaSub: "A video, a logo, a poster, a full brand kit. Tell me what you need, I'll reply within 24h.",
   },
 }
 
@@ -68,6 +73,33 @@ function SectionTitle({ children, index }) {
 export default function Realisations() {
   const { lang } = useLocale()
   const s = STR[lang] || STR.fr
+
+  // Lecteur agrandi : clic sur une vidéo, une affiche ou un carrousel → ouverture
+  // plein écran. Vidéo = son + contrôles ; carrousel = slides défilables (flèches
+  // ou clavier). Esc ou clic sur le fond pour fermer ; scroll de page bloqué.
+  const [active, setActive] = useState(null)
+  const [gi, setGi] = useState(0)
+  const open = (item) => {
+    setGi(0)
+    setActive(item)
+  }
+
+  useEffect(() => {
+    if (!active) return
+    const n = active.slides ? active.slides.length : 0
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActive(null)
+      if (n && e.key === 'ArrowRight') setGi((g) => (g + 1) % n)
+      if (n && e.key === 'ArrowLeft') setGi((g) => (g - 1 + n) % n)
+    }
+    window.addEventListener('keydown', onKey)
+    const prevOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = prevOverflow
+    }
+  }, [active])
 
   return (
     <div style={{ background: THEME.bg, color: THEME.fg }} className="min-h-screen">
@@ -97,10 +129,37 @@ export default function Realisations() {
           </div>
         </section>
 
+        {/* ---------- MONTAGES (vidéo) ---------- */}
+        <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
+          <div className="mx-auto" style={{ maxWidth: '1080px' }}>
+            <SectionTitle index="01">{s.montagesTitle}</SectionTitle>
+            <div className="grid gap-6 sm:gap-7 sm:grid-cols-2 lg:grid-cols-3 items-start">
+              {MONTAGES.map((m, i) => {
+                const t = m[lang] || m.fr
+                return (
+                  <motion.figure
+                    key={m.src}
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: i * 0.06 }}
+                  >
+                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} onOpen={() => open(m)} />
+                    <figcaption className="mt-4 px-1">
+                      <span className="block text-sm font-semibold">{m.name}</span>
+                      <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
+                    </figcaption>
+                  </motion.figure>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
         {/* ---------- LOGOS ---------- */}
         <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
           <div className="mx-auto" style={{ maxWidth: '1080px' }}>
-            <SectionTitle index="01">{s.logosTitle}</SectionTitle>
+            <SectionTitle index="02">{s.logosTitle}</SectionTitle>
             <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
               {LOGOS.map((l, i) => {
                 const t = l[lang] || l.fr
@@ -127,13 +186,15 @@ export default function Realisations() {
         {/* ---------- AFFICHES ---------- */}
         <section className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
           <div className="mx-auto" style={{ maxWidth: '1080px' }}>
-            <SectionTitle index="02">{s.affichesTitle}</SectionTitle>
+            <SectionTitle index="03">{s.affichesTitle}</SectionTitle>
             <div className="grid gap-10 sm:gap-8 sm:grid-cols-2 lg:grid-cols-3 items-start">
               {AFFICHES.map((a, i) => {
                 const t = a[lang] || a.fr
                 return (
                   <motion.figure
                     key={a.src}
+                    className="cursor-pointer"
+                    onClick={() => open(a)}
                     initial={{ opacity: 0, y: 26 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-60px' }}
@@ -141,10 +202,66 @@ export default function Realisations() {
                   >
                     <PosterMockup src={a.src} alt={`Affiche ${a.name} — ${t.type}`} />
                     <figcaption className="mt-4 px-1">
-                      <span className="block text-sm font-semibold">{a.name}</span>
+                      <span className="block text-sm font-semibold">
+                        {a.name}
+                        {a.slides && <span style={{ color: THEME.muted }}> · {a.slides.length} slides</span>}
+                      </span>
                       <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
                     </figcaption>
                   </motion.figure>
+                )
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* ---------- PROJETS WEB & APPS ---------- */}
+        <section id="projets" className="px-6 md:px-10 py-16 md:py-24" style={{ borderTop: `1px solid ${THEME.hair}` }}>
+          <div className="mx-auto" style={{ maxWidth: '1080px' }}>
+            <SectionTitle index="04">{s.sitesTitle}</SectionTitle>
+            <div className="grid gap-7 sm:gap-8 sm:grid-cols-2">
+              {SITES.map((p, i) => {
+                const t = p[lang] || p.fr
+                return (
+                  <motion.article
+                    key={p.url}
+                    className="group"
+                    initial={{ opacity: 0, y: 24 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, margin: '-60px' }}
+                    transition={{ duration: 0.55, delay: i * 0.07 }}
+                  >
+                    <a
+                      href={p.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="block relative overflow-hidden rounded-xl"
+                      style={{ border: `1px solid ${THEME.hair}`, aspectRatio: '16 / 10', background: '#111' }}
+                    >
+                      <img
+                        src={p.img}
+                        alt={`Aperçu de ${p.name}`}
+                        loading="lazy"
+                        className="w-full h-full transition-transform duration-500 group-hover:scale-[1.04]"
+                        style={{ objectFit: 'cover', objectPosition: 'top' }}
+                      />
+                    </a>
+                    <div className="mt-4">
+                      <h3 className="text-base font-semibold">{p.name}</h3>
+                      <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
+                      <p className="mt-2 text-sm leading-relaxed" style={{ color: THEME.muted }}>{t.desc}</p>
+                      <div className="mt-3 flex gap-5 text-sm">
+                        <a href={p.url} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4" style={{ color: THEME.fg }}>
+                          Voir le site ↗
+                        </a>
+                        {p.repo && (
+                          <a href={p.repo} target="_blank" rel="noopener noreferrer" className="hover:underline underline-offset-4" style={{ color: THEME.muted }}>
+                            Code ↗
+                          </a>
+                        )}
+                      </div>
+                    </div>
+                  </motion.article>
                 )
               })}
             </div>
@@ -171,6 +288,93 @@ export default function Realisations() {
           </div>
         </section>
       </main>
+
+      {/* ---------- LECTEUR VIDÉO (lightbox) ---------- */}
+      <AnimatePresence>
+        {active && (
+          <motion.div
+            className="fixed inset-0 z-[120] flex items-center justify-center p-4 md:p-8"
+            style={{ background: 'rgba(6,6,6,0.92)', backdropFilter: 'blur(8px)' }}
+            onClick={() => setActive(null)}
+            role="dialog"
+            aria-modal="true"
+            aria-label={active.name}
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            transition={{ duration: 0.25 }}
+          >
+            <button
+              onClick={() => setActive(null)}
+              aria-label="Fermer"
+              className="absolute top-5 right-5 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+              style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg, fontSize: '1.1rem' }}
+            >
+              ✕
+            </button>
+            <motion.figure
+              onClick={(e) => e.stopPropagation()}
+              className="flex flex-col items-center"
+              initial={{ opacity: 0, scale: 0.96 }}
+              animate={{ opacity: 1, scale: 1 }}
+              exit={{ opacity: 0, scale: 0.97 }}
+              transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
+            >
+              {active.slides ? (
+                /* Carrousel d'images défilable */
+                <div className="flex items-center gap-3 md:gap-5">
+                  <button
+                    onClick={() => setGi((g) => (g - 1 + active.slides.length) % active.slides.length)}
+                    aria-label="Slide précédente"
+                    className="flex-shrink-0 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                    style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg }}
+                  >
+                    ‹
+                  </button>
+                  <img
+                    src={active.slides[gi]}
+                    alt={`${active.name} — slide ${gi + 1}`}
+                    className="rounded-xl block"
+                    style={{ maxHeight: '78vh', maxWidth: 'min(80vw, 520px)' }}
+                  />
+                  <button
+                    onClick={() => setGi((g) => (g + 1) % active.slides.length)}
+                    aria-label="Slide suivante"
+                    className="flex-shrink-0 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                    style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg }}
+                  >
+                    ›
+                  </button>
+                </div>
+              ) : active.src && active.src.endsWith('.mp4') ? (
+                <video
+                  src={active.src}
+                  poster={active.poster}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="rounded-xl"
+                  style={{ maxHeight: '82vh', maxWidth: '92vw', aspectRatio: active.aspect, background: '#000' }}
+                />
+              ) : (
+                <img
+                  src={active.src}
+                  alt={active.name}
+                  className="rounded-xl block"
+                  style={{ maxHeight: '82vh', maxWidth: '92vw' }}
+                />
+              )}
+              <figcaption className="mt-4 text-sm" style={{ color: THEME.muted }}>
+                <span style={{ color: THEME.fg, fontWeight: 600 }}>{active.name}</span>
+                {' — '}
+                {(active[lang] || active.fr).type}
+                {active.slides && ` · ${gi + 1}/${active.slides.length}`}
+              </figcaption>
+            </motion.figure>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       <StudioFooter offer={THEME} />
     </div>
