@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useRef, useState, useEffect } from 'react'
 
 // Cadres de mockup — affiche encadrée, tuile logo et écran vidéo.
 //
@@ -87,6 +87,31 @@ export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = ''
     setPlaying(false)
   }
   const toggle = () => (playing ? stop() : play())
+
+  // Sur desktop (survol disponible), la lecture est gérée au survol.
+  // Sur mobile/tactile (pas de survol), on lance la vidéo quand la vignette
+  // entre dans l'écran et on la met en pause quand elle en sort — sinon les
+  // vidéos ne joueraient jamais pour les visiteurs sur téléphone.
+  useEffect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    if (window.matchMedia('(hover: hover)').matches) return
+    const v = ref.current
+    if (!v) return
+    const obs = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          const p = v.play()
+          if (p && typeof p.then === 'function') p.then(() => setPlaying(true)).catch(() => {})
+        } else {
+          v.pause()
+          setPlaying(false)
+        }
+      },
+      { threshold: 0.6 },
+    )
+    obs.observe(v)
+    return () => obs.disconnect()
+  }, [])
 
   return (
     <div
