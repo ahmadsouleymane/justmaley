@@ -70,14 +70,17 @@ export function PosterMockup({ src, alt, className = '' }) {
 export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = '' }) {
   const ref = useRef(null)
   const [playing, setPlaying] = useState(false)
+  const [hovered, setHovered] = useState(false)
 
   const play = () => {
+    setHovered(true)
     const v = ref.current
     if (!v) return
     const p = v.play()
     if (p && typeof p.then === 'function') p.then(() => setPlaying(true)).catch(() => {})
   }
   const stop = () => {
+    setHovered(false)
     const v = ref.current
     if (!v) return
     v.pause()
@@ -96,16 +99,21 @@ export function VideoFrame({ src, poster, alt, aspect = '16 / 9', className = ''
       {/* Lueur derrière l'écran */}
       <div
         aria-hidden="true"
-        className="absolute -inset-6 rounded-full"
-        style={{ background: 'radial-gradient(ellipse 60% 55% at 50% 45%, rgba(227,231,211,0.08) 0%, transparent 70%)' }}
+        className="absolute -inset-6 rounded-full transition-opacity duration-500"
+        style={{
+          opacity: hovered ? 1 : 0.6,
+          background: 'radial-gradient(ellipse 60% 55% at 50% 45%, rgba(227,231,211,0.1) 0%, transparent 70%)',
+        }}
       />
       <div
-        className="relative rounded-[12px]"
+        className="relative rounded-[12px] transition-transform duration-500 ease-out"
         style={{
           padding: '8px',
+          transform: hovered ? 'translateY(-6px) scale(1.012)' : 'none',
           background: 'linear-gradient(165deg, #2c2c2c 0%, #141414 45%, #232323 100%)',
-          boxShadow:
-            'inset 0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.55), 0 16px 34px -14px rgba(0,0,0,0.7), 0 50px 90px -40px rgba(0,0,0,0.85)',
+          boxShadow: hovered
+            ? 'inset 0 0 0 1px rgba(255,255,255,0.08), 0 2px 4px rgba(0,0,0,0.55), 0 26px 50px -16px rgba(0,0,0,0.78), 0 70px 120px -48px rgba(0,0,0,0.9)'
+            : 'inset 0 0 0 1px rgba(255,255,255,0.06), 0 1px 2px rgba(0,0,0,0.55), 0 16px 34px -14px rgba(0,0,0,0.7), 0 50px 90px -40px rgba(0,0,0,0.85)',
         }}
       >
         <div
