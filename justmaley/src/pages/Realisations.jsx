@@ -72,20 +72,30 @@ export default function Realisations() {
   const { lang } = useLocale()
   const s = STR[lang] || STR.fr
 
-  // Lecteur agrandi : clic sur une vidéo → lecture plein écran avec son et
-  // contrôles. Esc ou clic sur le fond pour fermer ; le défilement de la page
-  // est bloqué pendant l'ouverture.
+  // Lecteur agrandi : clic sur une vidéo, une affiche ou un carrousel → ouverture
+  // plein écran. Vidéo = son + contrôles ; carrousel = slides défilables (flèches
+  // ou clavier). Esc ou clic sur le fond pour fermer ; scroll de page bloqué.
   const [active, setActive] = useState(null)
+  const [gi, setGi] = useState(0)
+  const open = (item) => {
+    setGi(0)
+    setActive(item)
+  }
 
   useEffect(() => {
     if (!active) return
-    const onKey = (e) => e.key === 'Escape' && setActive(null)
+    const n = active.slides ? active.slides.length : 0
+    const onKey = (e) => {
+      if (e.key === 'Escape') setActive(null)
+      if (n && e.key === 'ArrowRight') setGi((g) => (g + 1) % n)
+      if (n && e.key === 'ArrowLeft') setGi((g) => (g - 1 + n) % n)
+    }
     window.addEventListener('keydown', onKey)
-    const prev = document.body.style.overflow
+    const prevOverflow = document.body.style.overflow
     document.body.style.overflow = 'hidden'
     return () => {
       window.removeEventListener('keydown', onKey)
-      document.body.style.overflow = prev
+      document.body.style.overflow = prevOverflow
     }
   }, [active])
 
@@ -132,7 +142,7 @@ export default function Realisations() {
                     viewport={{ once: true, margin: '-60px' }}
                     transition={{ duration: 0.55, delay: i * 0.06 }}
                   >
-                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} onOpen={() => setActive(m)} />
+                    <VideoFrame src={m.src} poster={m.poster} aspect={m.aspect} alt={`${m.name} — ${t.type}`} onOpen={() => open(m)} />
                     <figcaption className="mt-4 px-1">
                       <span className="block text-sm font-semibold">{m.name}</span>
                       <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
@@ -181,6 +191,8 @@ export default function Realisations() {
                 return (
                   <motion.figure
                     key={a.src}
+                    className="cursor-pointer"
+                    onClick={() => open(a)}
                     initial={{ opacity: 0, y: 26 }}
                     whileInView={{ opacity: 1, y: 0 }}
                     viewport={{ once: true, margin: '-60px' }}
@@ -188,7 +200,10 @@ export default function Realisations() {
                   >
                     <PosterMockup src={a.src} alt={`Affiche ${a.name} — ${t.type}`} />
                     <figcaption className="mt-4 px-1">
-                      <span className="block text-sm font-semibold">{a.name}</span>
+                      <span className="block text-sm font-semibold">
+                        {a.name}
+                        {a.slides && <span style={{ color: THEME.muted }}> · {a.slides.length} slides</span>}
+                      </span>
                       <span className="block text-xs mt-0.5" style={{ color: THEME.muted }}>{t.type}</span>
                     </figcaption>
                   </motion.figure>
@@ -250,20 +265,56 @@ export default function Realisations() {
               exit={{ opacity: 0, scale: 0.97 }}
               transition={{ duration: 0.3, ease: [0.16, 1, 0.3, 1] }}
             >
-              <video
-                src={active.src}
-                poster={active.poster}
-                controls
-                autoPlay
-                loop
-                playsInline
-                className="rounded-xl"
-                style={{ maxHeight: '82vh', maxWidth: '92vw', aspectRatio: active.aspect, background: '#000' }}
-              />
+              {active.slides ? (
+                /* Carrousel d'images défilable */
+                <div className="flex items-center gap-3 md:gap-5">
+                  <button
+                    onClick={() => setGi((g) => (g - 1 + active.slides.length) % active.slides.length)}
+                    aria-label="Slide précédente"
+                    className="flex-shrink-0 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                    style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg }}
+                  >
+                    ‹
+                  </button>
+                  <img
+                    src={active.slides[gi]}
+                    alt={`${active.name} — slide ${gi + 1}`}
+                    className="rounded-xl block"
+                    style={{ maxHeight: '78vh', maxWidth: 'min(80vw, 520px)' }}
+                  />
+                  <button
+                    onClick={() => setGi((g) => (g + 1) % active.slides.length)}
+                    aria-label="Slide suivante"
+                    className="flex-shrink-0 flex items-center justify-center rounded-full transition-opacity hover:opacity-70"
+                    style={{ width: '2.75rem', height: '2.75rem', border: `1px solid ${THEME.hair}`, color: THEME.fg }}
+                  >
+                    ›
+                  </button>
+                </div>
+              ) : active.src && active.src.endsWith('.mp4') ? (
+                <video
+                  src={active.src}
+                  poster={active.poster}
+                  controls
+                  autoPlay
+                  loop
+                  playsInline
+                  className="rounded-xl"
+                  style={{ maxHeight: '82vh', maxWidth: '92vw', aspectRatio: active.aspect, background: '#000' }}
+                />
+              ) : (
+                <img
+                  src={active.src}
+                  alt={active.name}
+                  className="rounded-xl block"
+                  style={{ maxHeight: '82vh', maxWidth: '92vw' }}
+                />
+              )}
               <figcaption className="mt-4 text-sm" style={{ color: THEME.muted }}>
                 <span style={{ color: THEME.fg, fontWeight: 600 }}>{active.name}</span>
                 {' — '}
                 {(active[lang] || active.fr).type}
+                {active.slides && ` · ${gi + 1}/${active.slides.length}`}
               </figcaption>
             </motion.figure>
           </motion.div>
